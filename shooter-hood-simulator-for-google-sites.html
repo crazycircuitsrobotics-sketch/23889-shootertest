@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Shooter Hood Simulator</title>
+<style>
+:root{--bg:#0b0f14;--surface:#141a23;--panel:#0d1117;--border:#26303f;--text:#e6edf3;--dim:#8b98ab;--amber:#f5b301;--cyan:#22d3ee;--coral:#fb7185;--green:#34d399;--violet:#a78bfa}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:36px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh;width:100%}
+header.top{flex:0 0 auto;padding:10px 14px 0;max-width:1180px;width:100%;margin:0 auto}
+main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 18px}
+footer{flex:0 0 auto;text-align:center;padding:8px 14px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--border);background:var(--bg)}
+.credit{color:var(--amber);font-weight:700;font-size:13px;letter-spacing:.02em}
+footer .credit{font-size:14px}
+footer p{margin:2px 0 0;font-size:12px;color:var(--dim)}
+h1{font-size:clamp(22px,4vw,32px);margin:2px 0 4px;line-height:1.15}
+h1 .amber{color:var(--amber)}
+h2{font-size:15px;margin:0}
+h3{font-size:14px;margin:14px 0 6px}
+.sub{color:var(--dim);font-size:14px;max-width:760px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.spacer{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:7px 12px;font-size:13px}
+.btn:hover{border-color:var(--amber)}
+.btn.primary{background:var(--amber);color:#000;border-color:var(--amber);font-weight:700}
+.btn.on{background:var(--amber);color:#000;border-color:var(--amber);font-weight:700}
+.btn.small{padding:5px 9px;font-size:12px;min-height:32px}
+.btn:disabled{opacity:.4;cursor:default}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.step{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:9px 12px;font-size:13px;color:var(--dim)}
+.step b{color:var(--amber);display:block;font-size:13px}
+.banner{border:1px solid rgba(245,179,1,.45);background:rgba(245,179,1,.1);color:#f5d67a;border-radius:12px;padding:8px 12px;font-size:13px;margin:10px 0}
+.banner button{background:none;border:0;color:inherit;text-decoration:underline;padding:0;min-height:0}
+.notice{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 12px;font-size:13px;margin:10px 0}
+.presets{margin:10px 0}
+nav.tabs{margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:4px;margin-bottom:10px}
+nav.tabs button{border:0;background:transparent;color:var(--dim);border-radius:10px;padding:10px 4px;font-weight:700;font-size:14px}
+nav.tabs button.on{background:var(--amber);color:#000}
+.grid{display:grid;gap:14px}
+.g-main{grid-template-columns:minmax(0,1fr) 340px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.col{display:grid;gap:14px;align-content:start;min-width:0}
+section.card{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:14px;min-width:0}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.verdict{font-size:clamp(20px,3.4vw,28px);font-weight:800;line-height:1.2}
+.muted{color:var(--dim)} .small{font-size:12px} .tiny{font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px 11px;min-width:0}
+.stat .lab{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.stat .val{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.stat .sub2{font-size:11px;color:var(--dim)}
+.warn{border:1px solid rgba(251,113,133,.45);background:rgba(251,113,133,.1);color:#fda4af;border-radius:10px;padding:6px 11px;font-size:13px;margin-top:8px}
+.slider{padding:5px 0}
+.slider .labrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slider label{font-size:13px;color:var(--dim)}
+.slider .num{display:flex;align-items:center;gap:4px}
+.slider input[type=number]{width:76px;background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:4px 6px;text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:32px}
+.slider .unit{font-size:11px;color:var(--dim);width:34px}
+.slider input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
+.hint{font-size:11px;color:var(--dim);margin:0}
+.seg{padding:5px 0}
+.seg p{font-size:13px;color:var(--dim);margin:0 0 5px}
+.seg .opts{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{border:1px solid var(--border);background:var(--panel);color:var(--dim);border-radius:9px;padding:7px 11px;font-size:13px}
+.seg button.on{background:var(--amber);color:#000;border-color:var(--amber);font-weight:700}
+svg.diagram{width:100%;height:auto;display:block}
+svg.cross{max-width:380px;margin:0 auto}
+svg.field{max-width:340px;margin:0 auto;touch-action:none;user-select:none;cursor:crosshair}
+.trajwrap{position:relative}
+.firedot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);pointer-events:none;display:none}
+input.text,textarea.text,select.text{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:8px 11px;font-size:14px;min-height:38px}
+textarea.text{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.design{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:9px 12px;margin-top:8px}
+table.board{width:100%;border-collapse:collapse;font-size:13px}
+table.board th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);padding:4px 6px 4px 0}
+table.board td{padding:6px 6px 6px 0;border-top:1px solid var(--border);font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+table.board tbody tr{cursor:pointer}
+table.board tbody tr:hover{background:rgba(245,179,1,.08)}
+.pill{display:inline-block;border-radius:6px;padding:1px 7px;font-weight:700;color:#000}
+.heat{display:grid;gap:2px}
+.heat button{border:0;border-radius:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:#000;min-height:34px;padding:2px 0;width:100%}
+.heat .hlab{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--dim);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.bar{height:12px;border-radius:6px;background:var(--panel);position:relative;margin-top:2px}
+.bar .fill{position:absolute;top:0;height:12px;border-radius:6px}
+.bar .mid{position:absolute;left:50%;top:0;width:1px;height:12px;background:#3a4456}
+.effbar{height:10px;border-radius:5px;background:var(--panel)}
+.effbar div{height:10px;border-radius:5px}
+.axisrow{padding:6px 0}
+.axisrow label{display:flex;align-items:center;gap:8px;font-size:13px;min-height:36px}
+.axisrow input[type=checkbox]{width:20px;height:20px;accent-color:var(--amber)}
+.axisnums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-left:28px}
+.axisnums label{font-size:11px;color:var(--dim);display:block;min-height:0}
+.axisnums input{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:5px 7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:34px;margin-top:2px}
+.progress{height:8px;border-radius:99px;background:var(--panel);margin-top:8px;overflow:hidden}
+.progress div{height:8px;background:var(--amber);width:0}
+.prose p{color:var(--dim);font-size:14px;line-height:1.6}
+.prose strong{color:var(--text)}
+details.embed{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13px}
+details.embed summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+details.embed ol{color:var(--dim);margin:6px 0;padding-left:20px}
+details.embed li{margin:3px 0}
+@media(max-width:920px){.g-main,.g2,.g3{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.hide-m{display:none}table.board{font-size:12px}nav.tabs button{font-size:12px;padding:9px 2px}.wrap{padding:0 10px 14px}header.top{padding:8px 10px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <div class="row"><span class="credit">Made by Crazy Circuits 23889</span><span class="spacer"></span>
+  <span class="row" role="group" aria-label="Units">
+    <button type="button" class="btn small" id="unit-imp">in / ft</button>
+    <button type="button" class="btn small" id="unit-met">metric</button>
+  </span></div>
+  <nav class="tabs" aria-label="Views" id="tabs"></nav>
+</header>
+<main id="main"><div class="wrap">  <div id="intro"></div>
+  <div id="banner"></div>
+  <div id="notice" aria-live="polite"></div>
+  <div class="row presets" id="presets"></div>
+  <details class="embed" id="embedhelp">
+    <summary>Put this simulator inside a Google Site</summary>
+    <ol>
+      <li>In Google Sites, open your page and choose <b>Insert → Embed → Embed code</b>.</li>
+      <li>Click <b>Copy embed code</b> below, paste the whole thing into the embed box, and insert it. The simulator then runs directly inside your Site — no link out, no account.</li>
+      <li>Drag the embed block to full page width and roughly 700–900 px tall. Everything (physics, sweeps, saved designs) runs in the visitor's browser; nothing is sent anywhere.</li>
+      <li>If Google rejects the paste for size, click <b>Download single-file HTML</b>, host that one file anywhere static, and use <b>Insert → Embed → By URL</b> with its address instead.</li>
+    </ol>
+    <div class="row">
+      <button type="button" class="btn primary" id="copy-embed">Copy embed code</button>
+      <button type="button" class="btn" id="dl-embed">Download single-file HTML</button>
+    </div>
+  </details>
+<div id="view"></div></div></main>
+<footer>
+  <div class="credit">Made by Crazy Circuits 23889</div>
+  <p>Physics estimates for design comparison — verify on the bench. Designs and calibration stay in this browser.</p>
+</footer>
+</div>
+<script>
+"use strict";
+/* Shooter Hood Simulator — single self-contained file for Google Sites embed.
+   No network calls, no external assets. Storage is guarded: if the embed
+   sandbox blocks localStorage, everything falls back to in-memory. */
+var memStore={};
+function load(key,fallback){try{var raw=window.localStorage.getItem("shs-embed:"+key);if(raw)return JSON.parse(raw);}catch(e){}return (key in memStore)?memStore[key]:fallback;}
+function store(key,value){memStore[key]=value;try{window.localStorage.setItem("shs-embed:"+key,JSON.stringify(value));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(v,d){if(d===undefined)d=1;return isFinite(v)?Number(v).toFixed(d):"—";}
+function clamp(v,lo,hi){return Math.min(hi,Math.max(lo,v));}
+function uid(){return Math.random().toString(36).slice(2,10);}
+
+/* ---------- physics (generic, calibratable engineering estimate) ---------- */
+var BALLS={pollen:{label:"POLLEN",diaIn:2.8,massG:24.95},nectar:{label:"NECTAR",diaIn:3.6,massG:41.28}};
+var DEFAULT_PARAMS={ball:"pollen",ballDiaIn:2.8,ballMassG:24.95,shooterType:"hood",counterPct:60,
+ flywheelDiaIn:96/25.4,flywheelWidthIn:1.5,hardness:45,rpm:2725,hoodAngleDeg:52,wrapDeg:110,gapIn:2.55,
+ compliance:"rigid",hoodStiffness:400,hoodPreload:60,hoodFriction:0.6,launchHeightIn:14.5,distanceIn:84,
+ lateralIn:0,cd:0.55,magnusOn:true,spinFactor:1,magnusCoeff:1,ballStiffness:60,calibration:1,
+ targetBottomIn:53.5,targetTopIn:65.6,targetWidthIn:20,targetDepthIn:12,targetTiltDeg:30,fieldSizeIn:144};
+var IN=0.0254,G=9.80665,RHO=1.225;
+function smooth(t){var x=clamp(t,0,1);return x*x*(3-2*x);}
+function compression(p,ballDiaIn){
+ if(ballDiaIn===undefined)ballDiaIn=p.ballDiaIn;
+ var interference=ballDiaIn-p.gapIn;
+ if(interference<=0)return{interferenceIn:interference,ballSquashIn:0,hoodDeflectIn:0,compressionPct:0,peakForceLbf:0,contact:false};
+ var kb=Math.max(1,p.ballStiffness);
+ var kh=p.compliance==="rigid"?Infinity:Math.max(0.5,p.hoodStiffness);
+ var f0=p.compliance==="rigid"?Infinity:Math.max(0,p.hoodPreload);
+ var squash=(!isFinite(kh)||kb*interference<=f0)?interference:(interference+f0/kh)/(1+kb/kh);
+ return{interferenceIn:interference,ballSquashIn:squash,hoodDeflectIn:interference-squash,
+  compressionPct:squash/ballDiaIn*100,peakForceLbf:kb*squash,contact:true};
+}
+function efficiency(p,comp){
+ var c=comp.compressionPct/100,eComp;
+ if(!comp.contact)eComp=0.04;
+ else if(c<0.08)eComp=0.3+0.7*smooth(c/0.08);
+ else if(c<=0.2)eComp=1;
+ else eComp=Math.exp(-(c-0.2)*3.2);
+ var eHard=0.8+0.2*Math.exp(-Math.pow((p.hardness-45)/30,2));
+ var eWrap=clamp(0.72+0.28*(1-Math.exp(-p.wrapDeg/65))-p.hoodFriction*Math.max(0,p.wrapDeg-130)/500,0.4,1);
+ var flyEffG=260*p.flywheelWidthIn*Math.pow(p.flywheelDiaIn,1.6);
+ var eMass=1/(1+p.ballMassG/Math.max(50,flyEffG));
+ var eFric=p.shooterType==="dual"?1:0.93+0.1*p.hoodFriction-0.06*p.hoodFriction*p.hoodFriction;
+ return{total:clamp(eComp*eHard*eWrap*eMass*eFric,0,1.05),compression:eComp,hardness:eHard,wrap:eWrap,mass:eMass,friction:eFric};
+}
+function exitState(p){
+ var comp=compression(p),eff=efficiency(p,comp);
+ var dEffIn=p.flywheelDiaIn*(1-0.025*clamp((40-p.hardness)/40,0,1));
+ var vSurface=Math.PI*dEffIn*IN*p.rpm/60;
+ var hoodSide=p.shooterType==="dual"?1:p.shooterType==="counter"?clamp(p.counterPct,0,120)/100:0;
+ var idealFactor=(1+hoodSide)/2;
+ var exitSpeed=eff.total*p.calibration*idealFactor*vSurface;
+ var omegaIdeal=(1-hoodSide)*vSurface/(p.ballDiaIn*IN);
+ var spin=p.spinFactor*omegaIdeal*Math.sqrt(Math.max(0,eff.total));
+ var warnings=[];
+ if(!comp.contact)warnings.push("No contact — gap is wider than the ball. It will dribble, not shoot.");
+ else if(comp.compressionPct<4)warnings.push("Very light compression — expect slip and inconsistent exit speed.");
+ if(comp.compressionPct>25)warnings.push("Excessive compression — friction losses and stall/jam risk.");
+ if(comp.peakForceLbf>32)warnings.push("Peak squash force ≈ "+comp.peakForceLbf.toFixed(0)+" lbf — check motor torque / stall.");
+ if(p.hardness<28)warnings.push("Very soft wheel — grip is high but energy absorption and diameter loss grow.");
+ if(p.hardness>75)warnings.push("Hard wheel — crisper transfer, but slip makes shot-to-shot speed vary.");
+ var stallRisk=(comp.compressionPct>28||comp.peakForceLbf>40)?"high":(comp.compressionPct>20||comp.peakForceLbf>28)?"watch":"none";
+ return{surfaceSpeedMs:vSurface,idealFactor:idealFactor,efficiency:eff,comp:comp,exitSpeedMs:exitSpeed,
+  spinRadS:spin,spinRpm:spin*60/(2*Math.PI),stallRisk:stallRisk,warnings:warnings};
+}
+function simulate(p,collectPoints){
+ if(collectPoints===undefined)collectPoints=true;
+ var exit=exitState(p),theta=p.hoodAngleDeg*Math.PI/180;
+ var rM=p.ballDiaIn/2*IN,area=Math.PI*rM*rM,massKg=Math.max(1,p.ballMassG)/1000;
+ var kDrag=0.5*RHO*p.cd*area/massKg;
+ var x=0,y=p.launchHeightIn*IN,vx=exit.exitSpeedMs*Math.cos(theta),vy=exit.exitSpeedMs*Math.sin(theta);
+ var targetX=p.distanceIn*IN,dt=0.0015,t=0,apex=y,crossY=null,entryAngle=null,flightTime=null,points=[];
+ if(collectPoints)points.push({xIn:0,yIn:p.launchHeightIn});
+ for(var i=0;i<6000;i++){
+  var speed=Math.hypot(vx,vy),ax=-kDrag*speed*vx,ay=-G-kDrag*speed*vy;
+  if(p.magnusOn&&speed>0.1&&exit.spinRadS!==0){
+   var spinRatio=clamp(Math.abs(exit.spinRadS)*rM/speed,0,1.2),cl=0.55*spinRatio;
+   var aMag=0.5*RHO*speed*speed*area*cl/massKg*p.magnusCoeff,sgn=Math.sign(exit.spinRadS);
+   ax+=sgn*aMag*(-vy/speed);ay+=sgn*aMag*(vx/speed);
+  }
+  var px=x,py=y;vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;
+  if(y>apex)apex=y;
+  if(collectPoints&&i%6===0)points.push({xIn:x/IN,yIn:y/IN});
+  if(crossY===null&&px<targetX&&x>=targetX){
+   var f=(targetX-px)/Math.max(1e-9,x-px);
+   crossY=(py+f*(y-py))/IN;entryAngle=Math.atan2(vy,vx)*180/Math.PI;flightTime=t;
+  }
+  if(y<=rM&&vy<0&&t>0.05)break;
+  if(x>targetX+3)break;
+ }
+ if(collectPoints)points.push({xIn:x/IN,yIn:Math.max(0,y/IN)});
+ var ballR=p.ballDiaIn/2;
+ var lateralMargin=p.targetWidthIn/2-Math.abs(p.lateralIn)-ballR;
+ var marginBottom=crossY===null?null:crossY-p.targetBottomIn;
+ var marginTop=crossY===null?null:p.targetTopIn-crossY;
+ var cleanMargin=(marginBottom===null||marginTop===null)?null:Math.min(marginBottom,marginTop)-ballR;
+ var verdict,label;
+ if(!exit.comp.contact){verdict="nocontact";label="NO CONTACT";}
+ else if(crossY===null||crossY<p.targetBottomIn){verdict="short";label=crossY===null?"SHORT — never reaches":"SHORT / LOW — under the opening";}
+ else if(crossY>p.targetTopIn){verdict="long";label="LONG / HIGH — over the top lip";}
+ else if(entryAngle!==null&&entryAngle>2){verdict="rising";label="STILL RISING at the target — will hit the back/top";}
+ else if(lateralMargin<-ballR){verdict="wide";label="WIDE — misses the opening sideways";}
+ else if(cleanMargin!==null&&cleanMargin<0){verdict="graze";label="MAKE — grazes a lip";}
+ else if(lateralMargin<0){verdict="graze";label="MAKE — grazes the side";}
+ else if(entryAngle!==null&&entryAngle>-12){verdict="flat";label="MAKE — but entry is flat, lip risk";}
+ else{verdict="make";label="MAKE — clean";}
+ return{exit:exit,points:points,crossYIn:crossY,entryAngleDeg:entryAngle,flightTimeS:flightTime,
+  apexIn:apex/IN,rangeIn:x/IN,marginBottomIn:marginBottom,marginTopIn:marginTop,cleanMarginIn:cleanMargin,
+  lateralMarginIn:lateralMargin,verdict:verdict,verdictLabel:label};
+}
+function isMake(v){return v==="make"||v==="graze"||v==="flat";}
+function solveRpmForCenter(p){
+ var target=(p.targetBottomIn+p.targetTopIn)/2;
+ function crossAt(rpm){var q=Object.assign({},p,{rpm:rpm});var c=simulate(q,false).crossYIn;return c===null?-999:c;}
+ var lo=200,hi=9000;
+ if(crossAt(hi)<target||crossAt(lo)>target)return null;
+ for(var i=0;i<40;i++){var mid=(lo+hi)/2;if(crossAt(mid)<target)lo=mid;else hi=mid;}
+ return Math.round((lo+hi)/2);
+}
+/* ---------- Monte Carlo ---------- */
+var DEFAULT_NOISE={rpmPct:1.5,angleDeg:0.7,ballDiaPct:1.2,distIn:1.5,lateralIn:1.2};
+var DEFAULT_OBJECTIVE={weightCurrent:1,weightPollen:0,weightNectar:0,distMinIn:36,distMaxIn:96,distSteps:1};
+function mulberry32(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6d2b79f5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(rng){var u=0,v=0;while(u===0)u=rng();while(v===0)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function wilsonCi(makes,shots){
+ if(shots<=0)return[0,100];var z=1.96,phat=makes/shots,denom=1+z*z/shots;
+ var center=(phat+z*z/(2*shots))/denom;
+ var half=z*Math.sqrt(phat*(1-phat)/shots+z*z/(4*shots*shots))/denom;
+ return[Math.max(0,(center-half)*100),Math.min(100,(center+half)*100)];
+}
+function mean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0;}
+function std(a){if(a.length<2)return 0;var m=mean(a);return Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m);},0)/(a.length-1));}
+function runCombo(base,objective,shots,noise,rng){
+ var balls=[{key:"current",w:objective.weightCurrent},{key:"pollen",w:objective.weightPollen},{key:"nectar",w:objective.weightNectar}]
+  .filter(function(b){return b.w>0;});
+ if(!balls.length)balls=[{key:"current",w:1}];
+ var totalW=balls.reduce(function(a,b){return a+b.w;},0);
+ var dists=objective.distSteps<=1?[base.distanceIn]:
+  Array.from({length:objective.distSteps},function(_,i){return objective.distMinIn+(objective.distMaxIn-objective.distMinIn)*i/(objective.distSteps-1);});
+ var makes=0,margins=[],crosses=[],exits=[],laterals=[];
+ var perBall={pollen:{shots:0,makes:0},nectar:{shots:0,makes:0}},shotIndex=0;
+ balls.forEach(function(ball){
+  var ballShots=Math.max(1,Math.round(shots*ball.w/totalW));
+  for(var i=0;i<ballShots;i++){
+   var p=Object.assign({},base);
+   if(ball.key!=="current"){p.ball=ball.key;p.ballDiaIn=BALLS[ball.key].diaIn;p.ballMassG=BALLS[ball.key].massG;}
+   var dist=dists[shotIndex%dists.length];shotIndex++;
+   var lateral=base.lateralIn+gauss(rng)*noise.lateralIn;
+   p.rpm=p.rpm*(1+gauss(rng)*noise.rpmPct/100);
+   p.hoodAngleDeg=p.hoodAngleDeg+gauss(rng)*noise.angleDeg;
+   p.ballDiaIn=p.ballDiaIn*(1+gauss(rng)*noise.ballDiaPct/100);
+   p.distanceIn=dist+gauss(rng)*noise.distIn;
+   p.lateralIn=lateral;
+   var r=simulate(p,false),made=isMake(r.verdict);
+   if(made)makes++;
+   if(ball.key!=="current"){perBall[ball.key].shots++;if(made)perBall[ball.key].makes++;}
+   margins.push(r.cleanMarginIn===null?-12:r.cleanMarginIn);
+   if(r.crossYIn!==null)crosses.push(r.crossYIn);
+   exits.push(r.exit.exitSpeedMs);laterals.push(lateral);
+  }
+ });
+ var totalShots=exits.length;
+ var sorted=margins.slice().sort(function(a,b){return a-b;});
+ var ci=wilsonCi(makes,totalShots);
+ function pct(b){return b.shots?100*b.makes/b.shots:null;}
+ return{params:base,shots:totalShots,makes:makes,makePct:100*makes/Math.max(1,totalShots),
+  ciLow:ci[0],ciHigh:ci[1],pollenPct:pct(perBall.pollen),nectarPct:pct(perBall.nectar),
+  meanCleanMarginIn:mean(margins),marginP10In:sorted[Math.floor(sorted.length*0.1)]||0,
+  meanCrossYIn:crosses.length?mean(crosses):null,stdCrossYIn:crosses.length?std(crosses):null,
+  meanExitMs:mean(exits),stdExitMs:std(exits),lateralStdIn:std(laterals),crossSamples:crosses.slice(0,400)};
+}
+/* ---------- presets (generic; BIOBUZZ is one editable preset) ---------- */
+var BIO={targetBottomIn:53.5,targetTopIn:65.6,targetWidthIn:20,targetDepthIn:12,targetTiltDeg:30,fieldSizeIn:144};
+var PRESETS=[
+ {name:"BIOBUZZ — POLLEN into HIVE",note:"2.8 in / 24.95 g ball, CELL opening ≈53.5–65.6 in (nominal ±1 in, editable)",
+  patch:Object.assign({},BIO,{ball:"pollen",ballDiaIn:2.8,ballMassG:24.95,shooterType:"hood",flywheelDiaIn:96/25.4,flywheelWidthIn:1.5,hardness:45,gapIn:2.55,compliance:"rigid",hoodAngleDeg:52,wrapDeg:110,rpm:2725,launchHeightIn:14.5,distanceIn:84}),
+  objective:{weightCurrent:1,weightPollen:0,weightNectar:0,distSteps:1}},
+ {name:"BIOBUZZ — both balls, one hood",note:"Score POLLEN + NECTAR equally; preloaded spring hood, one gap, both ≈9–12% squash",
+  patch:Object.assign({},BIO,{ball:"nectar",ballDiaIn:3.6,ballMassG:41.28,shooterType:"hood",flywheelDiaIn:96/25.4,flywheelWidthIn:1.5,hardness:40,gapIn:2.55,compliance:"spring",hoodStiffness:15,hoodPreload:16,hoodAngleDeg:52,wrapDeg:120,rpm:2725,launchHeightIn:14.5,distanceIn:84}),
+  objective:{weightCurrent:0,weightPollen:1,weightNectar:1,distMinIn:48,distMaxIn:96,distSteps:3}},
+ {name:"Small soft wheel",note:"72 mm, Shore A 30 — grippy, gentle, needs more RPM (48–60 in target)",
+  patch:{targetBottomIn:48,targetTopIn:60,targetWidthIn:18,targetTiltDeg:0,ball:"custom",ballDiaIn:3,ballMassG:30,shooterType:"hood",flywheelDiaIn:72/25.4,flywheelWidthIn:1.5,hardness:30,gapIn:2.7,compliance:"flexible",hoodStiffness:45,hoodPreload:5,hoodAngleDeg:50,wrapDeg:120,rpm:4150,launchHeightIn:12,distanceIn:72}},
+ {name:"Large hard wheel",note:"5 in, Shore A 70 — crisp transfer, watch slip (48–60 in target)",
+  patch:{targetBottomIn:48,targetTopIn:60,targetWidthIn:18,targetTiltDeg:0,ball:"custom",ballDiaIn:3,ballMassG:30,shooterType:"hood",flywheelDiaIn:5,flywheelWidthIn:2,hardness:70,gapIn:2.72,compliance:"rigid",hoodAngleDeg:48,wrapDeg:100,rpm:2240,launchHeightIn:12,distanceIn:72}},
+ {name:"Dual flywheel",note:"Two wheels, full surface speed, near-zero spin (48–60 in target)",
+  patch:{targetBottomIn:48,targetTopIn:60,targetWidthIn:18,targetTiltDeg:0,ball:"custom",ballDiaIn:3,ballMassG:30,shooterType:"dual",flywheelDiaIn:3.5,flywheelWidthIn:1.5,hardness:45,gapIn:2.72,compliance:"rigid",hoodAngleDeg:50,wrapDeg:60,rpm:1525,launchHeightIn:12,distanceIn:72}},
+ {name:"Counter-roller hood",note:"Embedded hood rollers at 60% kill most of the backspin (48–60 in target)",
+  patch:{targetBottomIn:48,targetTopIn:60,targetWidthIn:18,targetTiltDeg:0,ball:"custom",ballDiaIn:3,ballMassG:30,shooterType:"counter",counterPct:60,flywheelDiaIn:4,flywheelWidthIn:1.5,hardness:50,gapIn:2.72,compliance:"flexible",hoodStiffness:45,hoodPreload:5,hoodAngleDeg:48,wrapDeg:110,rpm:1930,launchHeightIn:12,distanceIn:72}},
+ {name:"Blank / custom game",note:"Generic 3 in ball, 48–60 in target — retarget everything",
+  patch:{ball:"custom",ballDiaIn:3,ballMassG:30,shooterType:"hood",flywheelDiaIn:4,flywheelWidthIn:1.5,hardness:45,gapIn:2.72,compliance:"rigid",hoodAngleDeg:50,wrapDeg:110,rpm:2460,launchHeightIn:12,distanceIn:72,lateralIn:0,targetBottomIn:48,targetTopIn:60,targetWidthIn:18,targetDepthIn:12,targetTiltDeg:0,fieldSizeIn:144},
+  objective:{weightCurrent:1,weightPollen:0,weightNectar:0,distSteps:1}}
+];
+
+/* ---------- state ---------- */
+var S={
+ tab:"shoot",
+ p:Object.assign({},DEFAULT_PARAMS,load("params",{})),
+ objective:Object.assign({},DEFAULT_OBJECTIVE,load("objective",{})),
+ noise:Object.assign({},DEFAULT_NOISE,load("noise",{})),
+ seed:load("seed",12345), metric:false,
+ designs:load("designs",[]), calib:load("calib",[]),
+ introOpen:load("intro",true), robotAngle:90, compareIds:[],
+ sweepCfg:load("sweepCfg",null), shotsPer:load("shotsPer",40),
+ results:[], deepDive:null, abResult:null, heatX:"rpm", heatY:"hoodAngleDeg",
+ running:false, progress:0, cancel:false, calibKind:"speed", calibMade:true
+};
+var AXES=[
+ {key:"hoodAngleDeg",label:"Hood angle",unit:"°",def:[40,65,2.5],digits:1},
+ {key:"rpm",label:"Flywheel RPM",unit:"rpm",def:[2200,3600,200],digits:0},
+ {key:"flywheelDiaIn",label:"Flywheel Ø",unit:"in",def:[2.83,5,0.5],digits:2},
+ {key:"hardness",label:"Hardness",unit:"ShA",def:[25,75,10],digits:0},
+ {key:"gapIn",label:"Throat gap",unit:"in",def:[2.3,2.9,0.1],digits:2},
+ {key:"distanceIn",label:"Distance",unit:"in",def:[48,120,12],digits:0}
+];
+if(!S.sweepCfg){S.sweepCfg={};AXES.forEach(function(a){S.sweepCfg[a.key]={enabled:a.key==="hoodAngleDeg"||a.key==="rpm",min:a.def[0],max:a.def[1],step:a.def[2]};});}
+function persist(){store("params",S.p);store("objective",S.objective);store("noise",S.noise);store("seed",S.seed);
+ store("designs",S.designs);store("calib",S.calib);store("intro",S.introOpen);store("sweepCfg",S.sweepCfg);store("shotsPer",S.shotsPer);}
+var noticeTimer=null;
+function flash(msg){var el=document.getElementById("notice");el.innerHTML='<p class="notice" role="status">'+esc(msg)+'</p>';
+ clearTimeout(noticeTimer);noticeTimer=setTimeout(function(){el.innerHTML="";},4200);}
+function $(id){return document.getElementById(id);}
+function verdictColor(v){return v==="make"?"#34d399":(v==="graze"||v==="flat")?"#f5b301":"#fb7185";}
+function heatColor(pct){var t=clamp(pct,0,100)/100,stops=[[251,113,133],[245,179,1],[52,211,153]];
+ var seg=t<0.5?0:1,f=t<0.5?t*2:(t-0.5)*2,a=stops[seg],b=stops[seg+1];
+ return "rgb("+a.map(function(v,i){return Math.round(v+(b[i]-v)*f);}).join(",")+")";}
+
+/* ---------- control builders ---------- */
+function slider(bind,label,min,max,step,unit,digits,hintId){
+ return '<div class="slider"><div class="labrow"><label for="r-'+bind+'">'+esc(label)+'</label>'+
+ '<span class="num"><input type="number" data-bind="'+bind+'" data-digits="'+digits+'" min="'+min+'" max="'+max+'" step="'+step+'" aria-label="'+esc(label)+' value">'+
+ '<span class="unit">'+esc(unit)+'</span></span></div>'+
+ '<input type="range" id="r-'+bind+'" data-bind="'+bind+'" min="'+min+'" max="'+max+'" step="'+step+'" aria-label="'+esc(label)+'">'+
+ (hintId?'<p class="hint" id="'+hintId+'"></p>':"")+'</div>';
+}
+function seg(bind,label,options){
+ return '<div class="seg"><p>'+esc(label)+'</p><div class="opts" role="group" aria-label="'+esc(label)+'">'+
+ options.map(function(o){return '<button type="button" data-seg="'+bind+'" data-val="'+o[0]+'" aria-pressed="false">'+esc(o[1])+'</button>';}).join("")+
+ '</div></div>';
+}
+function stat(lab,val,sub,color){return '<div class="stat"><div class="lab">'+esc(lab)+'</div><div class="val"'+(color?' style="color:'+color+'"':"")+'>'+val+'</div>'+(sub?'<div class="sub2">'+sub+'</div>':"")+'</div>';}
+function getBind(bind){var parts=bind.split(".");if(parts.length===1)return S[bind];return S[parts[0]][parts[1]];}
+function setBind(bind,v){var parts=bind.split(".");if(parts.length===1)S[bind]=v;else S[parts[0]][parts[1]]=v;}
+
+/* ---------- diagrams (inline SVG strings) ---------- */
+var C={amber:"#f5b301",cyan:"#22d3ee",coral:"#fb7185",green:"#34d399",violet:"#a78bfa",grid:"#232a36",dim:"#8b98ab"};
+var trajBounds={maxX:120,maxY:84};
+function trajectorySVG(p,shot,overlays){
+ var maxX=Math.max(p.distanceIn+42,shot.rangeIn+12,120),maxY=Math.max(p.targetTopIn+26,shot.apexIn+12,84);
+ trajBounds={maxX:maxX,maxY:maxY};
+ var W=760,H=Math.max(300,Math.min(460,W*maxY/maxX));
+ function sx(x){return x/maxX*W;} function sy(y){return H-y/maxY*H;}
+ function path(pts){return pts.map(function(pt,i){return (i===0?"M":"L")+sx(pt.xIn).toFixed(1)+","+sy(Math.max(0,pt.yIn)).toFixed(1);}).join(" ");}
+ function fl(inches){return S.metric?(inches*2.54).toFixed(0)+" cm":inches.toFixed(0)+"″";}
+ var tilt=p.targetTiltDeg*Math.PI/180,topX=p.distanceIn+Math.sin(tilt)*(p.targetTopIn-p.targetBottomIn)*0.55;
+ var vc=verdictColor(shot.verdict),s="";
+ s+='<svg class="diagram" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Trajectory diagram. '+esc(shot.verdictLabel)+'">';
+ for(var gx=0;gx<=maxX;gx+=12){s+='<line x1="'+sx(gx)+'" y1="0" x2="'+sx(gx)+'" y2="'+H+'" stroke="'+C.grid+'" stroke-width="'+(gx%48===0?1.2:0.5)+'"/>'+
+  '<text x="'+(sx(gx)+3)+'" y="'+(H-5)+'" font-size="10" fill="'+C.dim+'" font-family="ui-monospace,monospace">'+(S.metric?(gx*2.54).toFixed(0):(gx/12)+"ft")+'</text>';}
+ for(var gy=0;gy<=maxY;gy+=12){s+='<line x1="0" y1="'+sy(gy)+'" x2="'+W+'" y2="'+sy(gy)+'" stroke="'+C.grid+'" stroke-width="'+(gy%48===0?1.2:0.5)+'"/>'+
+  '<text x="4" y="'+(sy(gy)-3)+'" font-size="10" fill="'+C.dim+'" font-family="ui-monospace,monospace">'+fl(gy)+'</text>';}
+ s+='<line x1="0" y1="'+sy(0)+'" x2="'+W+'" y2="'+sy(0)+'" stroke="#3a4456" stroke-width="2"/>';
+ s+='<rect x="'+sx(-9)+'" y="'+sy(p.launchHeightIn+4)+'" width="'+(sx(18)-sx(0))+'" height="'+(sy(0)-sy(p.launchHeightIn+4))+'" rx="4" fill="#1d2531" stroke="#3a4456"/>';
+ s+='<circle cx="'+sx(0)+'" cy="'+sy(p.launchHeightIn)+'" r="'+Math.max(4,sx(p.flywheelDiaIn)/2)+'" fill="none" stroke="'+C.amber+'" stroke-width="2"/>';
+ s+='<line x1="'+sx(p.distanceIn)+'" y1="'+sy(0)+'" x2="'+sx(p.distanceIn)+'" y2="'+sy(p.targetBottomIn)+'" stroke="#3a4456" stroke-width="3"/>';
+ s+='<line x1="'+sx(p.distanceIn)+'" y1="'+sy(p.targetBottomIn)+'" x2="'+sx(topX)+'" y2="'+sy(p.targetTopIn)+'" stroke="'+C.green+'" stroke-width="7" stroke-linecap="round" opacity="0.85"/>';
+ s+='<line x1="'+sx(topX)+'" y1="'+sy(p.targetTopIn)+'" x2="'+sx(topX+p.targetDepthIn)+'" y2="'+sy(p.targetTopIn)+'" stroke="#3a4456" stroke-width="3"/>';
+ s+='<circle cx="'+sx(p.distanceIn)+'" cy="'+sy(p.targetBottomIn)+'" r="4" fill="'+C.green+'"/><circle cx="'+sx(topX)+'" cy="'+sy(p.targetTopIn)+'" r="4" fill="'+C.green+'"/>';
+ s+='<text x="'+(sx(p.distanceIn)+8)+'" y="'+(sy(p.targetTopIn)-8)+'" font-size="11" fill="'+C.green+'" font-family="ui-monospace,monospace">target '+fl(p.targetBottomIn)+'–'+fl(p.targetTopIn)+'</text>';
+ if(shot.crossYIn!==null){
+  s+='<circle cx="'+sx(p.distanceIn)+'" cy="'+sy(shot.crossYIn)+'" r="6" fill="none" stroke="'+vc+'" stroke-width="2.5"/><circle cx="'+sx(p.distanceIn)+'" cy="'+sy(shot.crossYIn)+'" r="2" fill="'+vc+'"/>';
+  if(shot.marginBottomIn!==null)s+='<text x="'+(sx(p.distanceIn)-8)+'" y="'+sy(shot.crossYIn)+'" font-size="11" text-anchor="end" fill="'+vc+'" font-family="ui-monospace,monospace">'+
+   (shot.marginBottomIn>=0?"+":"")+shot.marginBottomIn.toFixed(1)+'″ / '+(shot.marginTopIn>=0?"+":"")+shot.marginTopIn.toFixed(1)+'″</text>';
+ }
+ overlays.forEach(function(o){s+='<path d="'+path(o.shot.points)+'" fill="none" stroke="'+o.color+'" stroke-width="2" stroke-dasharray="6 4" opacity="0.85"/>';});
+ s+='<path d="'+path(shot.points)+'" fill="none" stroke="'+C.cyan+'" stroke-width="3" stroke-linejoin="round"/>';
+ s+='<circle cx="'+sx(0)+'" cy="'+sy(p.launchHeightIn)+'" r="'+Math.max(3,sx(p.ballDiaIn)/2)+'" fill="'+C.cyan+'" opacity="0.9"/>';
+ return s+"</svg>";
+}
+function crossSectionSVG(p){
+ var exit=exitState(p),comp=exit.comp;
+ var S2=340,Rw=p.flywheelDiaIn/2,Rhood=Rw+p.gapIn,ballR=p.ballDiaIn/2;
+ var isCounter=p.shooterType==="counter";
+ var rollerR=0.42,protrude=0.09,hoodT=0.86;
+ var extent=Rhood+Math.max(ballR+1.2,isCounter?hoodT+0.55:0);
+ var scale=S2/2/extent,cx=S2/2,cy=S2/2+10;
+ var theta=p.hoodAngleDeg*Math.PI/180,phiExit=theta-Math.PI/2,wrap=p.wrapDeg*Math.PI/180;
+ function pt(r,phi){return[cx+r*scale*Math.cos(phi),cy-r*scale*Math.sin(phi)];}
+ function arc(r,a0,a1){var out="";for(var i=0;i<=48;i++){var q=pt(r,a0+(a1-a0)*i/48);out+=(i===0?"M":"L")+q[0].toFixed(1)+","+q[1].toFixed(1)+" ";}return out;}
+ function band(rI,rO,a0,a1){var pts=[],i,q;for(i=0;i<=48;i++)pts.push(pt(rO,a0+(a1-a0)*i/48));
+  for(i=0;i<=48;i++)pts.push(pt(rI,a1-(a1-a0)*i/48));
+  return pts.map(function(q,i){return (i===0?"M":"L")+q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ")+" Z";}
+ var ballCenterR=Rhood-ballR,squash=comp.ballSquashIn;
+ var bc=pt(ballCenterR,phiExit),ballRx=ballR*scale,ballRy=Math.max(2,(ballR-squash/2)*scale);
+ var ballRot=-phiExit*180/Math.PI+90;
+ var e=pt(Rhood+0.4,phiExit),arrowLen=2.2*scale;
+ var ax=e[0]+arrowLen*Math.cos(theta),ay=e[1]-arrowLen*Math.sin(theta);
+ var contact=p.gapIn<p.ballDiaIn,s="";
+ s+='<svg class="diagram cross" viewBox="0 0 '+S2+' '+S2+'" role="img" aria-label="Hood cross-section. Gap '+p.gapIn.toFixed(2)+' inches, compression '+comp.compressionPct.toFixed(1)+' percent.'+(isCounter?" Counter-rollers are embedded in the hood, barely poking into the ball path.":"")+'">';
+ s+='<defs><marker id="arrA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="'+C.amber+'"/></marker>'+
+    '<marker id="arrG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="'+C.green+'"/></marker></defs>';
+ s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+Rw*scale+'" fill="#1d2531" stroke="'+C.amber+'" stroke-width="3"/>';
+ s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+Math.max(3,Rw*scale*0.18)+'" fill="none" stroke="'+C.amber+'" stroke-width="1.5"/>';
+ for(var i=0;i<6;i++){var q=pt(Rw*0.92,i*Math.PI/3+0.4);s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#39445a" stroke-width="2"/>';}
+ s+='<text x="'+cx+'" y="'+(cy+Rw*scale+16)+'" font-size="11" text-anchor="middle" fill="'+C.amber+'" font-family="ui-monospace,monospace">flywheel Ø'+p.flywheelDiaIn.toFixed(2)+'″ · '+p.hardness+' Shore A</text>';
+ s+='<path d="'+arc(Rw*0.62,phiExit-wrap*0.55,phiExit-wrap*0.55+0.7)+'" fill="none" stroke="'+C.amber+'" stroke-width="2" marker-end="url(#arrA)"/>';
+ if(p.shooterType==="dual"){
+  var w2=pt(Rw+p.gapIn+Rw,phiExit);
+  s+='<circle cx="'+w2[0]+'" cy="'+w2[1]+'" r="'+Rw*scale+'" fill="#1d2531" stroke="'+C.violet+'" stroke-width="3"/>';
+  s+='<text x="'+w2[0]+'" y="'+w2[1]+'" font-size="11" text-anchor="middle" fill="'+C.violet+'" font-family="ui-monospace,monospace">wheel 2</text>';
+ }else if(isCounter){
+  /* Thick hood shell; rollers seated in pockets inside it, only a small cap
+     poking past the inner surface into the ball path. */
+  s+='<path d="'+band(Rhood,Rhood+hoodT,phiExit-wrap,phiExit+0.06)+'" fill="#262f3f" stroke="'+C.violet+'" stroke-width="1.5" stroke-linejoin="round"/>';
+  s+='<path d="'+arc(Rhood,phiExit-wrap,phiExit+0.06)+'" fill="none" stroke="#c7d2e0" stroke-width="2.5" stroke-linecap="round"/>';
+  var usable=Rhood*wrap*0.66,count=Math.max(1,Math.min(5,1+Math.floor(usable/1.0)));
+  var fracs=count===1?[0.55]:Array.from({length:count},function(_,i){return 0.22+0.66*i/(count-1);});
+  fracs.forEach(function(f){
+   var c=pt(Rhood-protrude+rollerR,phiExit-wrap*f);
+   s+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(rollerR+0.045)*scale+'" fill="#101318"/>';
+   s+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+rollerR*scale+'" fill="#2a2140" stroke="'+C.violet+'" stroke-width="2.5"/>';
+   for(var k=0;k<3;k++){var a=f*4+k*2*Math.PI/3;
+    s+='<line x1="'+c[0]+'" y1="'+c[1]+'" x2="'+(c[0]+rollerR*0.78*scale*Math.cos(a))+'" y2="'+(c[1]-rollerR*0.78*scale*Math.sin(a))+'" stroke="'+C.violet+'" stroke-width="1.5" opacity="0.75"/>';}
+   s+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+Math.max(1.8,0.07*scale)+'" fill="'+C.violet+'"/>';
+  });
+  var lt=pt(Rhood+hoodT+0.38,phiExit-wrap*0.5);
+  s+='<text x="'+lt[0]+'" y="'+lt[1]+'" font-size="11" text-anchor="middle" fill="#c7d2e0" font-family="ui-monospace,monospace">embedded counter-rollers · '+p.counterPct+'%</text>';
+ }else{
+  s+='<path d="'+arc(Rhood,phiExit-wrap,phiExit+0.06)+'" fill="none" stroke="#c7d2e0" stroke-width="7" stroke-linecap="round"/>';
+  var lt2=pt(Rhood+0.9,phiExit-wrap*0.5);
+  s+='<text x="'+lt2[0]+'" y="'+lt2[1]+'" font-size="11" text-anchor="middle" fill="#c7d2e0" font-family="ui-monospace,monospace">hood · wrap '+p.wrapDeg+'°</text>';
+ }
+ s+='<ellipse cx="'+bc[0]+'" cy="'+bc[1]+'" rx="'+ballRx+'" ry="'+ballRy+'" transform="rotate('+ballRot+' '+bc[0]+' '+bc[1]+')" fill="'+(contact?C.cyan:C.coral)+'" opacity="0.85"/>';
+ s+='<text x="'+bc[0]+'" y="'+(bc[1]-ballRx-8)+'" font-size="11" text-anchor="middle" fill="'+C.cyan+'" font-family="ui-monospace,monospace">Ø'+p.ballDiaIn.toFixed(2)+'″ · '+comp.compressionPct.toFixed(1)+'% squash</text>';
+ s+='<line x1="'+e[0]+'" y1="'+e[1]+'" x2="'+ax+'" y2="'+ay+'" stroke="'+C.green+'" stroke-width="3" marker-end="url(#arrG)"/>';
+ s+='<text x="'+ax+'" y="'+(ay-6)+'" font-size="11" fill="'+C.green+'" font-family="ui-monospace,monospace">exit '+p.hoodAngleDeg+'°</text>';
+ var phi=phiExit-wrap*0.18,g1=pt(Rw,phi),g2=pt(Rhood,phi);
+ s+='<line x1="'+g1[0]+'" y1="'+g1[1]+'" x2="'+g2[0]+'" y2="'+g2[1]+'" stroke="'+C.coral+'" stroke-width="2"/>';
+ s+='<text x="'+((g1[0]+g2[0])/2+14)+'" y="'+((g1[1]+g2[1])/2)+'" font-size="11" fill="'+C.coral+'" font-family="ui-monospace,monospace">gap '+p.gapIn.toFixed(2)+'″</text>';
+ return s+"</svg>";
+}
+function fieldMapSVG(p){
+ var F=p.fieldSizeIn,half=F/2,a=S.robotAngle*Math.PI/180;
+ var rx=half+p.distanceIn*Math.cos(a),ry=half+p.distanceIn*Math.sin(a),s="";
+ s+='<svg class="diagram field" id="fieldmap" viewBox="0 0 '+F+' '+F+'" role="img" aria-label="Top-down field map. Robot '+p.distanceIn.toFixed(0)+' inches from target center. Drag to move.">';
+ s+='<rect x="1" y="1" width="'+(F-2)+'" height="'+(F-2)+'" fill="#141a23" stroke="#3a4456" stroke-width="1.5"/>';
+ [24,48,72].forEach(function(r){if(r<half)s+='<circle cx="'+half+'" cy="'+half+'" r="'+r+'" fill="none" stroke="'+C.grid+'" stroke-width="0.8"/>'+
+  '<text x="'+(half+r*0.72)+'" y="'+(half-r*0.72)+'" font-size="6" fill="'+C.dim+'" font-family="ui-monospace,monospace">'+r+'″</text>';});
+ s+='<line x1="'+half+'" y1="0" x2="'+half+'" y2="'+F+'" stroke="'+C.grid+'" stroke-width="0.8"/><line x1="0" y1="'+half+'" x2="'+F+'" y2="'+half+'" stroke="'+C.grid+'" stroke-width="0.8"/>';
+ s+='<rect x="'+(half-p.targetWidthIn/2)+'" y="'+(half-4)+'" width="'+p.targetWidthIn+'" height="8" rx="2" fill="'+C.green+'" opacity="0.85"/>';
+ s+='<text x="'+half+'" y="'+(half-8)+'" font-size="6.5" text-anchor="middle" fill="'+C.green+'" font-family="ui-monospace,monospace">TARGET</text>';
+ s+='<line x1="'+rx+'" y1="'+ry+'" x2="'+(half+p.lateralIn)+'" y2="'+half+'" stroke="'+C.cyan+'" stroke-width="1.4" stroke-dasharray="4 3"/>';
+ var rot=Math.atan2(half-ry,half-rx)*180/Math.PI;
+ s+='<g transform="translate('+rx+' '+ry+') rotate('+rot+')"><rect x="-9" y="-9" width="18" height="18" rx="3" fill="#1d2531" stroke="'+C.amber+'" stroke-width="1.6"/><path d="M9,0 L3,-4 L3,4 Z" fill="'+C.amber+'"/></g>';
+ s+='<text x="'+rx+'" y="'+(ry+18)+'" font-size="6.5" text-anchor="middle" fill="'+C.amber+'" font-family="ui-monospace,monospace">'+p.distanceIn.toFixed(0)+'″ ('+(p.distanceIn/12).toFixed(1)+' ft)</text>';
+ return s+"</svg>";
+}
+function histogramSVG(values,bins,color,marker,xLabel){
+ if(!values.length)return '<p class="muted small">No samples yet.</p>';
+ var lo=Math.min.apply(null,values.concat(marker?[marker.lo]:[]));
+ var hi=Math.max.apply(null,values.concat(marker?[marker.hi]:[]));
+ var span=Math.max(1e-6,hi-lo),counts=new Array(bins).fill(0);
+ values.forEach(function(v){counts[Math.min(bins-1,Math.floor((v-lo)/span*bins))]++;});
+ var max=Math.max.apply(null,counts.concat([1])),W=520,H=150,bw=W/bins;
+ function mx(v){return (v-lo)/span*W;}
+ var s='<svg class="diagram" viewBox="0 0 '+W+' '+(H+22)+'" role="img" aria-label="Histogram of '+esc(xLabel)+'">';
+ if(marker)s+='<rect x="'+mx(marker.lo)+'" y="0" width="'+Math.max(1,mx(marker.hi)-mx(marker.lo))+'" height="'+H+'" fill="'+C.green+'" opacity="0.14"/>';
+ counts.forEach(function(c,i){s+='<rect x="'+(i*bw+0.5)+'" y="'+(H-c/max*(H-8))+'" width="'+(bw-1)+'" height="'+(c/max*(H-8))+'" fill="'+color+'" opacity="0.85" rx="1"/>';});
+ if(marker)s+='<text x="'+((mx(marker.lo)+mx(marker.hi))/2)+'" y="12" font-size="10" text-anchor="middle" fill="'+C.green+'" font-family="ui-monospace,monospace">'+esc(marker.label)+'</text>';
+ s+='<text x="0" y="'+(H+16)+'" font-size="10" fill="'+C.dim+'" font-family="ui-monospace,monospace">'+lo.toFixed(1)+'</text>';
+ s+='<text x="'+W+'" y="'+(H+16)+'" font-size="10" text-anchor="end" fill="'+C.dim+'" font-family="ui-monospace,monospace">'+hi.toFixed(1)+'</text></svg>';
+ return s+'<p class="small muted" style="text-align:center">'+esc(xLabel)+' · n='+values.length+'</p>';
+}
+
+/* ---------- views ---------- */
+function overlays(){
+ var cols=[C.violet,C.amber,C.coral];
+ return S.compareIds.map(function(id,i){
+  var d=S.designs.filter(function(x){return x.id===id;})[0];if(!d)return null;
+  return{label:d.name,color:cols[i]||C.violet,
+   shot:simulate(Object.assign({},d.params,{distanceIn:S.p.distanceIn,lateralIn:S.p.lateralIn}))};
+ }).filter(Boolean);
+}
+function shootViewHTML(){
+ return '<div class="grid g-main"><div class="col">'+
+ '<section class="card"><div class="cardhead"><h2>Shot</h2><span class="row">'+
+ '<button type="button" class="btn" data-act="solve">Solve RPM for center</button>'+
+ '<button type="button" class="btn primary" data-act="fire">▶ Fire</button></span></div>'+
+ '<div id="shoot-out"></div></section>'+
+ '<section class="card"><h2>Same hood, both BIOBUZZ balls</h2><div id="both-balls" style="margin-top:8px"></div>'+
+ '<p class="small muted">One gap serving two ball sizes is the hard problem: a rigid hood tuned for the small ball over-squashes the big one. Try a preloaded spring hood in <button type="button" class="btn small" data-act="goto" data-tab="design">Design</button>, then prove it in a <button type="button" class="btn small" data-act="goto" data-tab="sweep">sweep</button> with both balls weighted.</p></section>'+
+ '</div><div class="col">'+
+ '<section class="card"><h2>Quick tune</h2>'+
+ slider("p.hoodAngleDeg","Hood exit angle",20,75,0.5,"°",1)+
+ slider("p.rpm","Flywheel RPM",400,7000,25,"rpm",0)+
+ slider("p.gapIn","Throat gap",1.2,4.2,0.01,"in",2,"hint-gap")+
+ slider("p.distanceIn","Distance to target",18,170,1,"in",0,"hint-dist")+
+ slider("p.lateralIn","Lateral aim offset",-24,24,0.5,"in",1)+
+ seg("ball","Ball",[["pollen","POLLEN 2.8″"],["nectar","NECTAR 3.6″"],["custom","Custom"]])+
+ '</section>'+
+ '<section class="card"><h2>Field position</h2><div id="field-out"></div>'+
+ '<p class="small muted" style="text-align:center" id="field-note"></p></section>'+
+ '</div></div>';
+}
+function refreshShoot(){
+ var out=$("shoot-out");if(!out)return;
+ var p=S.p,shot=simulate(p),exit=shot.exit,vc=verdictColor(shot.verdict);
+ var speed=S.metric?fmt(exit.exitSpeedMs,2)+" m/s":fmt(exit.exitSpeedMs*2.23694,1)+" mph";
+ var ov=overlays();
+ var h='<div class="verdict" style="color:'+vc+'">'+esc(shot.verdictLabel)+'</div>';
+ h+='<p class="small muted" style="margin:2px 0 6px">'+(p.ball==="custom"?"Custom ball":BALLS[p.ball].label)+' Ø'+fmt(p.ballDiaIn,2)+'″ · '+(p.distanceIn/12).toFixed(1)+' ft out · hood '+p.hoodAngleDeg+'° · '+p.rpm+' RPM'+(ov.length?' · dashed = compared designs at this distance':"")+'</p>';
+ h+='<div class="trajwrap">'+trajectorySVG(p,shot,ov)+'<span class="firedot" id="firedot"></span></div>';
+ h+='<div class="stats">'+
+  stat("Exit velocity",speed,"surface "+fmt(exit.surfaceSpeedMs,1)+" m/s × "+fmt(exit.idealFactor,2)+" ideal × "+fmt(exit.efficiency.total*p.calibration,2)+" eff.")+
+  stat("Entry height",shot.crossYIn===null?"—":fmt(shot.crossYIn)+"″","opening "+fmt(p.targetBottomIn)+"–"+fmt(p.targetTopIn)+"″",vc)+
+  stat("Lip margins",shot.marginBottomIn===null?"—":fmt(shot.marginBottomIn,1)+"″ / "+fmt(shot.marginTopIn,1)+"″","clean margin "+(shot.cleanMarginIn===null?"—":fmt(shot.cleanMarginIn,1)+"″")+" after ball radius")+
+  stat("Entry angle",shot.entryAngleDeg===null?"—":fmt(shot.entryAngleDeg,0)+"°",shot.flightTimeS?"flight "+fmt(shot.flightTimeS,2)+" s · apex "+fmt(shot.apexIn,0)+"″":"never reaches")+
+  stat("Backspin",fmt(exit.spinRpm,0)+" rpm",p.magnusOn?"Magnus lift on":"Magnus off")+
+  stat("Compression",fmt(exit.comp.compressionPct)+"%","squash "+fmt(exit.comp.ballSquashIn,2)+"″ · hood flex "+fmt(exit.comp.hoodDeflectIn,2)+"″ · ≈"+fmt(exit.comp.peakForceLbf,0)+" lbf",
+    exit.stallRisk==="high"?C.coral:exit.stallRisk==="watch"?C.amber:null)+
+  stat("Lateral margin",fmt(shot.lateralMarginIn,1)+"″","offset "+fmt(p.lateralIn,1)+"″ in a "+fmt(p.targetWidthIn,0)+"″ opening")+
+  stat("Transfer efficiency",fmt(exit.efficiency.total*p.calibration*100,0)+"%","comp "+fmt(exit.efficiency.compression,2)+" · hard "+fmt(exit.efficiency.hardness,2)+" · wrap "+fmt(exit.efficiency.wrap,2))+
+ '</div>';
+ exit.warnings.forEach(function(w){h+='<p class="warn">⚠ '+esc(w)+'</p>';});
+ out.innerHTML=h;
+ var bb=$("both-balls");
+ if(bb){
+  var cards=["pollen","nectar"].map(function(k){
+   var bp=Object.assign({},p,{ball:k,ballDiaIn:BALLS[k].diaIn,ballMassG:BALLS[k].massG});
+   var bs=simulate(bp),comp=compression(bp);
+   return '<div class="stat"><div style="font-weight:700;color:'+(k==="pollen"?C.cyan:C.coral)+'">'+BALLS[k].label+
+    ' <span class="muted small" style="font-weight:400">Ø'+BALLS[k].diaIn+'″ · '+BALLS[k].massG+' g</span></div>'+
+    '<div class="mono small" style="color:'+(isMake(bs.verdict)?C.green:C.coral)+'">'+esc(bs.verdictLabel)+'</div>'+
+    '<div class="mono tiny muted">squash '+fmt(comp.compressionPct)+'% · ≈'+fmt(comp.peakForceLbf,0)+' lbf · exit '+fmt(bs.exit.exitSpeedMs,2)+' m/s'+
+    (bs.crossYIn!==null?' · entry '+fmt(bs.crossYIn)+'″':"")+'</div></div>';
+  }).join("");
+  bb.innerHTML='<div class="grid g2" style="gap:8px">'+cards+'</div>';
+ }
+ var fo=$("field-out");if(fo)fo.innerHTML=fieldMapSVG(p);
+ var fn=$("field-note");if(fn)fn.textContent="Drag the robot. Field "+p.fieldSizeIn+"″ × "+p.fieldSizeIn+"″, target at center.";
+ var hg=$("hint-gap");if(hg)hg.textContent="Compression: POLLEN "+fmt(compression(p,BALLS.pollen.diaIn).compressionPct)+"% · NECTAR "+fmt(compression(p,BALLS.nectar.diaIn).compressionPct)+"%";
+ var hd=$("hint-dist");if(hd)hd.textContent=(p.distanceIn/12).toFixed(2)+" ft";
+}
+function designSummary(p){
+ var exit=exitState(p),shot=simulate(p),hoodR=p.flywheelDiaIn/2+p.gapIn;
+ return ["Shooter design summary",
+  "Ball: "+(p.ball==="custom"?"custom":BALLS[p.ball].label)+" Ø"+fmt(p.ballDiaIn,2)+" in, "+fmt(p.ballMassG,1)+" g",
+  "Shooter type: "+(p.shooterType==="hood"?"single flywheel + hood":p.shooterType==="counter"?"counter-roller hood ("+p.counterPct+"%, rollers embedded in hood)":"dual flywheel"),
+  "Flywheel: Ø"+fmt(p.flywheelDiaIn,3)+" in ("+fmt(p.flywheelDiaIn*25.4,0)+" mm) × "+fmt(p.flywheelWidthIn,2)+" in wide, "+p.hardness+" Shore A, "+p.rpm+" RPM",
+  "Hood: exit angle "+p.hoodAngleDeg+"°, wrap "+p.wrapDeg+"°, throat gap "+fmt(p.gapIn,3)+" in, inner radius ≈"+fmt(hoodR,3)+" in (concentric approx)",
+  "Hood compliance: "+p.compliance+(p.compliance!=="rigid"?", stiffness "+p.hoodStiffness+" lbf/in, preload "+p.hoodPreload+" lbf":"")+", friction "+fmt(p.hoodFriction,2),
+  "Compression: "+fmt(exit.comp.compressionPct)+"% (squash "+fmt(exit.comp.ballSquashIn,2)+" in, peak ≈"+fmt(exit.comp.peakForceLbf,0)+" lbf)",
+  "Launch height "+fmt(p.launchHeightIn,1)+" in · target opening "+fmt(p.targetBottomIn,1)+"–"+fmt(p.targetTopIn,1)+" in × "+fmt(p.targetWidthIn,0)+" in wide",
+  "Predicted at "+(p.distanceIn/12).toFixed(1)+" ft: "+shot.verdictLabel+", exit "+fmt(exit.exitSpeedMs,2)+" m/s, entry "+(shot.crossYIn===null?"—":fmt(shot.crossYIn)+" in"),
+  "Calibration multiplier: "+fmt(p.calibration,3)+(Math.abs(p.calibration-1)<0.001?" (uncalibrated estimate)":""),
+  "Made by Crazy Circuits 23889"].join("\n");
+}
+function encodeConfig(p,o){
+ var json=JSON.stringify({v:1,params:p,objective:o});
+ return btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeConfig(code){
+ try{
+  var b64=code.trim().replace(/-/g,"+").replace(/_/g,"/");
+  var parsed=JSON.parse(decodeURIComponent(escape(atob(b64))));
+  if(!parsed.params||typeof parsed.params.rpm!=="number")return null;
+  return{params:Object.assign({},DEFAULT_PARAMS,parsed.params),
+         objective:Object.assign({},DEFAULT_OBJECTIVE,parsed.objective||{})};
+ }catch(e){return null;}
+}
+function designViewHTML(){
+ var wheelChips=[["72 mm",72/25.4],["96 mm",96/25.4],["3″",3],["3.5″",3.5],["4″",4],["5″",5],["6″",6]]
+  .map(function(c){return '<button type="button" class="btn small" data-act="wheel" data-val="'+c[1]+'">'+c[0]+'</button>';}).join("");
+ var hardChips=[["Soft grip 30",30],["Medium 45",45],["Hard 65",65],["Solid 85",85]]
+  .map(function(c){return '<button type="button" class="btn small" data-act="hard" data-val="'+c[1]+'">'+c[0]+'</button>';}).join("");
+ return '<div class="grid g2"><div class="col">'+
+ '<section class="card"><h2>Hood cross-section (to scale)</h2><div id="cross-out"></div>'+
+ '<p class="small muted" style="text-align:center" id="cross-note"></p></section>'+
+ '<section class="card"><h2>Saved designs</h2>'+
+ '<div class="row" style="margin-top:8px"><input class="text" id="design-name" placeholder="Name this design…" aria-label="Design name" style="flex:1;min-width:140px">'+
+ '<button type="button" class="btn primary" data-act="save-design">Save design</button></div>'+
+ '<p class="small" id="design-error" style="color:#fda4af"></p><div id="design-list"></div>'+
+ '<div class="row" style="margin-top:12px">'+
+ '<button type="button" class="btn" data-act="copy-summary">Copy design summary</button>'+
+ '<button type="button" class="btn" data-act="export-design-csv">Export design CSV</button>'+
+ '<button type="button" class="btn" data-act="copy-config">Copy shareable config code</button>'+
+ '<button type="button" class="btn" data-act="export-json">Export all designs JSON</button></div>'+
+ '<div style="margin-top:12px"><label class="small muted" for="import-code">Import a config code or designs JSON</label>'+
+ '<textarea class="text" id="import-code" rows="3" placeholder="Paste a config code (or exported designs JSON)…" style="margin-top:4px"></textarea>'+
+ '<button type="button" class="btn" data-act="import" style="margin-top:6px">Import</button></div>'+
+ '</section></div><div class="col">'+
+ '<section class="card"><h2>Game piece &amp; target</h2>'+
+ seg("ball","Ball",[["pollen","POLLEN"],["nectar","NECTAR"],["custom","Custom"]])+
+ slider("p.ballDiaIn","Ball diameter",1,8,0.05,"in",2)+
+ slider("p.ballMassG","Ball mass",5,400,0.5,"g",1)+
+ slider("p.targetBottomIn","Target opening bottom",0,120,0.5,"in",1)+
+ slider("p.targetTopIn","Target opening top",4,140,0.5,"in",1,"hint-target")+
+ slider("p.targetWidthIn","Target opening width",4,60,0.5,"in",1)+
+ slider("p.targetDepthIn","Target depth",0,36,0.5,"in",1)+
+ slider("p.targetTiltDeg","Target tilt",-45,60,1,"°",0)+
+ slider("p.fieldSizeIn","Field size (square)",72,360,6,"in",0)+
+ slider("p.launchHeightIn","Launch height",2,48,0.5,"in",1)+
+ '</section>'+
+ '<section class="card"><h2>Flywheel</h2>'+
+ seg("shooterType","Shooter type",[["hood","Wheel + hood"],["counter","Counter-roller hood"],["dual","Dual wheel"]])+
+ '<div id="counter-row">'+slider("p.counterPct","Hood roller surface speed",0,120,5,"% wheel",0,"hint-counter")+'</div>'+
+ '<div class="row" role="group" aria-label="Flywheel diameter presets" style="margin:4px 0">'+wheelChips+'</div>'+
+ slider("p.flywheelDiaIn","Flywheel diameter",1.5,8,0.01,"in",2,"hint-wheel")+
+ slider("p.flywheelWidthIn","Flywheel width",0.5,4,0.25,"in",2,"hint-width")+
+ '<div class="row" role="group" aria-label="Hardness presets" style="margin:4px 0">'+hardChips+'</div>'+
+ slider("p.hardness","Hardness",20,90,1,"Shore A",0,"hint-hard")+
+ slider("p.rpm","Flywheel RPM",400,7000,25,"rpm",0)+
+ '</section>'+
+ '<section class="card"><h2>Hood</h2>'+
+ slider("p.hoodAngleDeg","Exit angle",20,75,0.5,"°",1)+
+ slider("p.wrapDeg","Wrap / contact arc",20,200,5,"°",0,"hint-wrap")+
+ slider("p.gapIn","Throat gap (wheel → hood)",1.2,4.2,0.01,"in",2,"hint-gap2")+
+ seg("compliance","Hood compliance",[["rigid","Rigid (polycarb)"],["flexible","Flexible"],["spring","Spring / preloaded"]])+
+ '<div id="compliance-rows">'+
+ slider("p.hoodStiffness","Hood stiffness",2,150,1,"lbf/in",0)+
+ slider("p.hoodPreload","Hood preload",0,40,0.5,"lbf",1,"hint-preload")+
+ '</div>'+
+ slider("p.hoodFriction","Hood friction",0,1,0.05,"0–1",2)+
+ '</section>'+
+ '</div></div>';
+}
+function refreshDesign(){
+ var out=$("cross-out");if(!out)return;
+ var p=S.p,exit=exitState(p);
+ out.innerHTML=crossSectionSVG(p);
+ var note=$("cross-note");
+ if(note)note.textContent="Hood inner radius ≈ "+fmt(p.flywheelDiaIn/2+p.gapIn,2)+"″ (concentric approx) · squash "+
+  fmt(exit.comp.ballSquashIn,2)+"″ · hood flex "+fmt(exit.comp.hoodDeflectIn,2)+"″";
+ var cr=$("counter-row");if(cr)cr.style.display=p.shooterType==="counter"?"":"none";
+ var hc=$("hint-counter");if(hc)hc.textContent="Rollers sit embedded in the hood shell, only a small cap poking into the ball path to reduce backspin. 100% = dual-wheel behavior, ~no spin. 0% = stationary hood.";
+ var comp=$("compliance-rows");if(comp)comp.style.display=p.compliance!=="rigid"?"":"none";
+ var ht=$("hint-target");if(ht)ht.textContent="Opening height "+fmt(p.targetTopIn-p.targetBottomIn,1)+"″ · center "+fmt((p.targetBottomIn+p.targetTopIn)/2,1)+"″";
+ var hw=$("hint-wheel");if(hw)hw.textContent=fmt(p.flywheelDiaIn*25.4,0)+" mm · surface speed "+fmt(exit.surfaceSpeedMs,1)+" m/s at "+p.rpm+" RPM";
+ var hwid=$("hint-width");if(hwid)hwid.textContent="Wider = more inertia, less speed sag per shot.";
+ var hh=$("hint-hard");if(hh)hh.textContent="Model optimum ≈45: softer grips but absorbs energy; harder slips.";
+ var hwrap=$("hint-wrap");if(hwrap)hwrap.textContent="More wrap accelerates longer, then friction drags.";
+ var hg=$("hint-gap2");if(hg)hg.textContent="Compression — current ball "+fmt(exit.comp.compressionPct)+"% · POLLEN "+
+  fmt(compression(p,BALLS.pollen.diaIn).compressionPct)+"% · NECTAR "+fmt(compression(p,BALLS.nectar.diaIn).compressionPct)+"% · optimum ≈8–20%";
+ var hp=$("hint-preload");if(hp)hp.textContent="Hood stays rigid until squash force passes preload, then gives — the dual-ball trick.";
+ refreshDesignList();
+}
+function refreshDesignList(){
+ var el=$("design-list");if(!el)return;
+ if(!S.designs.length){
+  el.innerHTML='<p class="small muted" style="margin-top:10px">No saved designs yet. Tune a hood, name it, save it — then compare up to three trajectories side by side, or A/B them statistically in Sweep &amp; Stats.</p>';
+  return;
+ }
+ el.innerHTML=S.designs.map(function(d){
+  var ds=simulate(d.params),compared=S.compareIds.indexOf(d.id)>=0;
+  return '<div class="design"><div class="row"><strong>'+esc(d.name)+'</strong>'+
+   '<span class="mono small" style="color:'+(isMake(ds.verdict)?C.green:C.coral)+'">'+esc(ds.verdictLabel)+'</span>'+
+   '<span class="spacer"></span>'+
+   '<button type="button" class="btn small" data-act="load-design" data-id="'+d.id+'">Load</button>'+
+   '<button type="button" class="btn small'+(compared?" on":"")+'" data-act="compare-design" data-id="'+d.id+'" aria-pressed="'+compared+'">'+(compared?"Comparing ✓":"Compare")+'</button>'+
+   '<button type="button" class="btn small" data-act="dup-design" data-id="'+d.id+'">Duplicate</button>'+
+   '<button type="button" class="btn small" data-act="del-design" data-id="'+d.id+'" aria-label="Delete '+esc(d.name)+'">Delete</button></div>'+
+   '<p class="mono tiny muted" style="margin:4px 0 0">'+esc(d.params.shooterType)+' · wheel Ø'+fmt(d.params.flywheelDiaIn,2)+'″ '+d.params.hardness+'ShA · gap '+fmt(d.params.gapIn,2)+'″ · hood '+d.params.hoodAngleDeg+'° · '+d.params.rpm+' rpm</p></div>';
+ }).join("");
+}
+
+/* ---------- sweep ---------- */
+function axisValues(c){
+ if(!c.enabled||c.step<=0)return[];
+ var vals=[];
+ for(var v=c.min;v<=c.max+1e-9&&vals.length<200;v+=c.step)vals.push(Number(v.toFixed(4)));
+ return vals;
+}
+function enabledAxes(){
+ return AXES.filter(function(a){return S.sweepCfg[a.key].enabled&&!(a.key==="distanceIn"&&S.objective.distSteps>1);});
+}
+function sweepCombos(){
+ var list=[Object.assign({},S.p)],axes=enabledAxes();
+ for(var i=0;i<axes.length;i++){
+  var vals=axisValues(S.sweepCfg[axes[i].key]),next=[];
+  list.forEach(function(base){vals.forEach(function(v){var q=Object.assign({},base);q[axes[i].key]=v;next.push(q);});});
+  list=next;if(list.length>40000)break;
+ }
+ return list;
+}
+function sweepViewHTML(){
+ var axesHTML=AXES.map(function(a){
+  var c=S.sweepCfg[a.key];
+  return '<div class="axisrow" id="axis-'+a.key+'"><label><input type="checkbox" data-axis="'+a.key+'" '+(c.enabled?"checked":"")+' aria-label="Sweep '+esc(a.label)+'">'+
+   '<strong style="font-weight:600">'+esc(a.label)+'</strong><span class="spacer"></span>'+
+   '<span class="mono tiny muted" id="axis-count-'+a.key+'"></span></label>'+
+   '<div class="axisnums" id="axis-nums-'+a.key+'">'+
+   ["min","max","step"].map(function(f){
+    return '<label>'+f+'<input type="number" data-axis-num="'+a.key+'" data-field="'+f+'" value="'+c[f]+'" step="'+a.def[2]+'" aria-label="'+esc(a.label)+' '+f+'"></label>';
+   }).join("")+'</div></div>';
+ }).join("");
+ return '<div class="grid" style="gap:14px"><div class="grid g3">'+
+ '<section class="card"><h2>Scoring objective</h2>'+
+ '<p class="tiny muted">What “best” means. Shots are allocated across balls and distances by these weights; ranking is by weighted make %.</p>'+
+ slider("objective.weightCurrent","Weight: current ball",0,3,0.25,"×",2)+
+ slider("objective.weightPollen","Weight: POLLEN",0,3,0.25,"×",2)+
+ slider("objective.weightNectar","Weight: NECTAR",0,3,0.25,"×",2)+
+ slider("objective.distSteps","Distance samples",1,7,1,"pts",0,"hint-diststeps")+
+ '<div id="dist-range">'+
+ slider("objective.distMinIn","Range min",18,150,6,"in",0,"hint-distmin")+
+ slider("objective.distMaxIn","Range max",24,180,6,"in",0,"hint-distmax")+
+ '</div></section>'+
+ '<section class="card"><h2>Sweep axes</h2>'+axesHTML+'</section>'+
+ '<section class="card"><h2>Noise &amp; run</h2>'+
+ slider("shotsPer","Shots per combo",10,300,10,"shots",0,"hint-shots")+
+ slider("noise.rpmPct","RPM variation σ",0,6,0.25,"%",2)+
+ slider("noise.angleDeg","Hood angle jitter σ",0,3,0.1,"°",1)+
+ slider("noise.ballDiaPct","Ball diameter variation σ",0,5,0.2,"%",1)+
+ slider("noise.distIn","Position error σ",0,6,0.5,"in",1)+
+ slider("noise.lateralIn","Lateral aim error σ",0,6,0.5,"in",1)+
+ '<div class="slider"><div class="labrow"><label for="seed-input">Random seed</label>'+
+ '<input type="number" id="seed-input" data-bind="seed" data-digits="0" aria-label="Random seed" style="width:110px;background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:5px 7px;text-align:right;font-family:ui-monospace,monospace;font-size:13px;min-height:34px"></div>'+
+ '<p class="hint">Same seed + same settings = same results, so runs reproduce.</p></div>'+
+ '<p class="mono small" id="sweep-size"></p><p class="small" id="sweep-toobig" style="color:#fda4af"></p>'+
+ '<div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="run-sweep" data-act="run-sweep" style="flex:1;padding:12px">Run sweep</button>'+
+ '<button type="button" class="btn" id="cancel-sweep" data-act="cancel-sweep" style="display:none;padding:12px">Cancel</button></div>'+
+ '<div class="progress" id="sweep-progress-wrap" style="display:none"><div id="sweep-progress"></div></div>'+
+ '</section></div>'+
+ '<div id="sweep-results"></div>'+
+ '<section class="card"><h2>A/B test two saved designs</h2><div id="ab-out" style="margin-top:8px"></div></section>'+
+ '</div>';
+}
+function refreshSweepControls(){
+ if(!$("sweep-size"))return;
+ var o=S.objective;
+ var dr=$("dist-range");if(dr)dr.style.display=o.distSteps>1?"":"none";
+ var h=$("hint-diststeps");if(h)h.textContent=o.distSteps<=1?"Score at the current distance only.":"Score evenly across the range below (distance axis disabled).";
+ var hmin=$("hint-distmin");if(hmin)hmin.textContent=(o.distMinIn/12).toFixed(1)+" ft";
+ var hmax=$("hint-distmax");if(hmax)hmax.textContent=(o.distMaxIn/12).toFixed(1)+" ft";
+ var hs=$("hint-shots");if(hs)hs.textContent="More shots = tighter confidence intervals, slower sweep.";
+ AXES.forEach(function(a){
+  var disabled=a.key==="distanceIn"&&o.distSteps>1;
+  var row=$("axis-"+a.key);if(row)row.style.opacity=disabled?"0.4":"";
+  var cb=document.querySelector('[data-axis="'+a.key+'"]');
+  if(cb){cb.disabled=disabled;cb.checked=S.sweepCfg[a.key].enabled&&!disabled;}
+  var nums=$("axis-nums-"+a.key);
+  if(nums)nums.style.display=(S.sweepCfg[a.key].enabled&&!disabled)?"":"none";
+  var cnt=$("axis-count-"+a.key);
+  if(cnt)cnt.textContent=(S.sweepCfg[a.key].enabled&&!disabled)?axisValues(S.sweepCfg[a.key]).length+" values":"";
+ });
+ var combos=sweepCombos(),total=combos.length*S.shotsPer;
+ var tooBig=combos.length>20000||total>600000;
+ $("sweep-size").textContent=combos.length.toLocaleString()+" combos × "+S.shotsPer+" shots = "+total.toLocaleString()+" shots";
+ $("sweep-toobig").textContent=tooBig?"Too big for one run (cap 20,000 combos / 600k shots). Narrow a range or raise a step.":"";
+ var runBtn=$("run-sweep");
+ if(runBtn){runBtn.disabled=tooBig||S.running;
+  runBtn.textContent=S.running?"Running… "+S.progress+"%":"Run "+combos.length.toLocaleString()+"-combo sweep";}
+ var cancel=$("cancel-sweep");if(cancel)cancel.style.display=S.running?"":"none";
+ var pw=$("sweep-progress-wrap");if(pw)pw.style.display=S.running?"":"none";
+ var pb=$("sweep-progress");if(pb)pb.style.width=S.progress+"%";
+ refreshAB();
+}
+function sensitivityData(){
+ var results=S.results;
+ if(results.length<8)return[];
+ return enabledAxes().map(function(axis){
+  var xs=results.map(function(r){return r.params[axis.key];});
+  var ys=results.map(function(r){return r.makePct;});
+  var mx=mean(xs),my=mean(ys),cov=0,vx=0,vy=0;
+  xs.forEach(function(x,i){cov+=(x-mx)*(ys[i]-my);vx+=(x-mx)*(x-mx);vy+=(ys[i]-my)*(ys[i]-my);});
+  var corr=vx>0&&vy>0?cov/Math.sqrt(vx*vy):0;
+  var sorted=results.slice().sort(function(a,b){return a.params[axis.key]-b.params[axis.key];});
+  var q=Math.max(1,Math.floor(sorted.length/4));
+  var lowMean=mean(sorted.slice(0,q).map(function(r){return r.makePct;}));
+  var highMean=mean(sorted.slice(-q).map(function(r){return r.makePct;}));
+  return{axis:axis,corr:corr,effect:highMean-lowMean};
+ }).sort(function(a,b){return Math.abs(b.effect)-Math.abs(a.effect);});
+}
+function paretoSVG(results){
+ var W=520,H=220;
+ var rpms=results.map(function(r){return r.params.rpm;});
+ var minR=Math.min.apply(null,rpms),maxR=Math.max.apply(null,rpms);
+ function x(rpm){return 44+(rpm-minR)/Math.max(1,maxR-minR)*(W-60);}
+ function y(pct){return H-26-pct/100*(H-44);}
+ var sorted=results.slice().sort(function(a,b){return a.params.rpm-b.params.rpm||b.makePct-a.makePct;});
+ var frontier=new Set(),best=-1;
+ sorted.forEach(function(r){if(r.makePct>best){frontier.add(r);best=r.makePct;}});
+ var shown=results.length>900?results.filter(function(_,i){return i%Math.ceil(results.length/900)===0;}):results;
+ var s='<svg class="diagram" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Scatter of make percent versus RPM with Pareto frontier">';
+ [0,25,50,75,100].forEach(function(v){
+  s+='<line x1="44" y1="'+y(v)+'" x2="'+(W-16)+'" y2="'+y(v)+'" stroke="'+C.grid+'"/>';
+  s+='<text x="40" y="'+(y(v)+3)+'" font-size="10" text-anchor="end" fill="'+C.dim+'" font-family="ui-monospace,monospace">'+v+'%</text>';
+ });
+ s+='<text x="44" y="'+(H-6)+'" font-size="10" fill="'+C.dim+'" font-family="ui-monospace,monospace">'+minR+' rpm</text>';
+ s+='<text x="'+(W-16)+'" y="'+(H-6)+'" font-size="10" text-anchor="end" fill="'+C.dim+'" font-family="ui-monospace,monospace">'+maxR+' rpm</text>';
+ shown.forEach(function(r){
+  var idx=S.results.indexOf(r),front=frontier.has(r);
+  s+='<circle cx="'+x(r.params.rpm)+'" cy="'+y(r.makePct)+'" r="'+(front?4.5:2.6)+'" fill="'+(front?C.green:C.cyan)+'" opacity="'+(front?1:0.45)+
+   '" data-act="load-result" data-idx="'+idx+'" style="cursor:pointer"><title>'+fmt(r.makePct,0)+'% at '+r.params.rpm+' rpm, hood '+r.params.hoodAngleDeg+'°, gap '+fmt(r.params.gapIn,2)+'″</title></circle>';
+ });
+ return s+"</svg>";
+}
+function refreshSweepResults(){
+ var el=$("sweep-results");if(!el)return;
+ var results=S.results;
+ if(!results.length){el.innerHTML="";return;}
+ var rows=results.slice(0,30).map(function(r,i){
+  return '<tr data-act="load-result" data-idx="'+i+'" tabindex="0" role="button" aria-label="Load rank '+(i+1)+' configuration, '+fmt(r.makePct,0)+' percent makes">'+
+   '<td>'+(i+1)+'</td>'+
+   '<td><span class="pill" style="background:'+heatColor(r.makePct)+'">'+fmt(r.makePct,0)+'%</span> <span class="muted">'+fmt(r.ciLow,0)+'–'+fmt(r.ciHigh,0)+'</span></td>'+
+   '<td class="hide-m">'+(r.pollenPct===null?"—":fmt(r.pollenPct,0)+"%")+' / '+(r.nectarPct===null?"—":fmt(r.nectarPct,0)+"%")+'</td>'+
+   '<td>'+fmt(r.meanCleanMarginIn,1)+'″ / '+fmt(r.marginP10In,1)+'″</td>'+
+   '<td class="hide-m">'+(r.meanCrossYIn===null?"—":fmt(r.meanCrossYIn,1)+"±"+fmt(r.stdCrossYIn||0,1)+"″")+'</td>'+
+   '<td class="hide-m">'+fmt(r.meanExitMs,2)+'±'+fmt(r.stdExitMs,2)+'</td>'+
+   '<td>'+r.params.hoodAngleDeg+'°</td><td>'+r.params.rpm+'</td>'+
+   '<td class="hide-m">'+fmt(r.params.flywheelDiaIn,2)+'″</td>'+
+   '<td class="hide-m">'+r.params.hardness+'</td>'+
+   '<td>'+fmt(r.params.gapIn,2)+'″</td><td class="hide-m">'+r.params.distanceIn+'″</td></tr>';
+ }).join("");
+ var h='<section class="card"><div class="cardhead"><h2>Leaderboard — top '+Math.min(30,results.length)+' of '+results.length.toLocaleString()+' combos</h2>'+
+  '<button type="button" class="btn" data-act="export-sweep-csv">Export CSV</button></div>'+
+  '<p class="tiny muted">Ranked by weighted make %, then 10th-percentile lip margin. CI = 95% Wilson interval — overlapping CIs mean the ranking between neighbors is not yet proven. Click a row to load it.</p>'+
+  '<table class="board"><thead><tr><th>#</th><th>Make % (95% CI)</th><th class="hide-m">POL / NEC</th><th>Margin μ / p10</th>'+
+  '<th class="hide-m">Entry μ±σ</th><th class="hide-m">Exit μ±σ</th><th>Angle</th><th>RPM</th><th class="hide-m">Wheel Ø</th>'+
+  '<th class="hide-m">Hard</th><th>Gap</th><th class="hide-m">Dist</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="deep-dive">Deep-dive #1 (1,000 shots)</button>';
+ if(S.deepDive){
+  var d=S.deepDive;
+  h+='<span class="mono small">Deep dive: '+fmt(d.makePct,1)+'% makes (CI '+fmt(d.ciLow,1)+'–'+fmt(d.ciHigh,1)+'), entry '+
+   (d.meanCrossYIn===null?"—":fmt(d.meanCrossYIn,1)+"±"+fmt(d.stdCrossYIn||0,1)+"″")+', lateral σ '+fmt(d.lateralStdIn,1)+'″</span>';
+ }
+ h+='</div>';
+ if(S.deepDive){
+  h+='<div class="grid g2" style="margin-top:8px"><div>'+
+   histogramSVG(S.deepDive.crossSamples,24,C.cyan,{lo:S.p.targetBottomIn,hi:S.p.targetTopIn,label:"opening"},"Entry height at target plane (in)")+
+   '</div><div>'+histogramSVG(results.map(function(r){return r.makePct;}),24,C.amber,null,"Make % across all swept combos")+'</div></div>';
+ }
+ h+='</section>';
+ /* heatmap */
+ var axisOpts=function(sel){return AXES.map(function(a){return '<option value="'+a.key+'"'+(a.key===sel?" selected":"")+'>'+esc(a.label)+'</option>';}).join("");};
+ h+='<div class="grid g2" style="margin-top:14px"><section class="card"><div class="cardhead"><h2>Heatmap — make %</h2>'+
+  '<span class="row small muted"><select class="text" id="heat-x" aria-label="Heatmap X axis" style="min-height:36px;padding:4px 6px">'+axisOpts(S.heatX)+'</select> × '+
+  '<select class="text" id="heat-y" aria-label="Heatmap Y axis" style="min-height:36px;padding:4px 6px">'+axisOpts(S.heatY)+'</select></span></div>';
+ var xs=axisValues(S.sweepCfg[S.heatX]),ys=axisValues(S.sweepCfg[S.heatY]);
+ if(xs.length&&ys.length&&S.heatX!==S.heatY){
+  var cell={};
+  results.forEach(function(r,idx){
+   var k=r.params[S.heatX]+"|"+r.params[S.heatY];
+   if(!cell[k])cell[k]={sum:r.makePct,n:1,bestIdx:idx,bestPct:r.makePct};
+   else{cell[k].sum+=r.makePct;cell[k].n++;if(r.makePct>cell[k].bestPct){cell[k].bestPct=r.makePct;cell[k].bestIdx=idx;}}
+  });
+  var xAxis=AXES.filter(function(a){return a.key===S.heatX;})[0];
+  var yAxis=AXES.filter(function(a){return a.key===S.heatY;})[0];
+  h+='<p class="tiny muted">'+esc(yAxis.label)+' ↓ / '+esc(xAxis.label)+' →</p>';
+  h+='<div class="heat" style="grid-template-columns:44px repeat('+xs.length+',minmax(30px,1fr))">';
+  h+='<span class="hlab"></span>'+xs.map(function(x){return '<span class="hlab">'+fmt(x,xAxis.digits)+'</span>';}).join("");
+  ys.slice().reverse().forEach(function(y){
+   h+='<span class="hlab">'+fmt(y,yAxis.digits)+'</span>';
+   xs.forEach(function(x){
+    var c=cell[x+"|"+y],pct=c?c.sum/c.n:null;
+    h+=c?'<button type="button" data-act="load-result" data-idx="'+c.bestIdx+'" aria-label="'+fmt(pct,0)+' percent makes, load best in cell" style="background:'+heatColor(pct)+'">'+fmt(pct,0)+'</button>'
+        :'<button type="button" disabled aria-label="no data" style="background:#232a36;color:var(--dim)">·</button>';
+   });
+  });
+  h+='</div><p class="tiny muted">Cell = mean make % over other swept axes. Click loads the best combo in that cell.</p>';
+ }else{
+  h+='<p class="small muted">Pick two different swept axes to see the heatmap.</p>';
+ }
+ h+='</section><div class="col">';
+ /* sensitivity */
+ var sens=sensitivityData();
+ h+='<section class="card"><h2>Sensitivity — what drives make %?</h2>';
+ if(!sens.length)h+='<p class="small muted">Sweep at least one axis with several values.</p>';
+ else{
+  var maxEffect=Math.max.apply(null,sens.map(function(s){return Math.abs(s.effect);}).concat([1]));
+  h+=sens.map(function(s){
+   var w=Math.abs(s.effect)/maxEffect*50,left=s.effect>=0?50:50-w;
+   return '<div style="margin-top:8px"><div class="row small"><span>'+esc(s.axis.label)+'</span><span class="spacer"></span>'+
+    '<span class="mono muted">'+(s.effect>=0?"+":"")+fmt(s.effect,0)+' pts top-vs-bottom quartile · r='+fmt(s.corr,2)+'</span></div>'+
+    '<div class="bar"><div class="fill" style="left:'+left+'%;width:'+w+'%;background:'+(s.effect>=0?C.green:C.coral)+'"></div><div class="mid"></div></div></div>';
+  }).join("");
+ }
+ h+='<p class="tiny muted">Effect = mean make % of the top quartile of that parameter minus the bottom quartile, across the whole sweep. Big bar = tune this first.</p></section>';
+ h+='<section class="card"><h2>Pareto — make % vs RPM</h2>'+paretoSVG(results)+
+  '<p class="tiny muted">Each dot is a combo. Green = Pareto frontier (no combo beats it on both make % and lower RPM). Click a dot to load it.</p></section>';
+ h+='</div></div>';
+ el.innerHTML=h;
+ var hx=$("heat-x"),hy=$("heat-y");
+ if(hx)hx.addEventListener("change",function(){S.heatX=hx.value;refreshSweepResults();});
+ if(hy)hy.addEventListener("change",function(){S.heatY=hy.value;refreshSweepResults();});
+}
+function refreshAB(){
+ var el=$("ab-out");if(!el)return;
+ if(S.designs.length<2){
+  el.innerHTML='<p class="small muted">Save at least two designs in the Design tab, then compare them here under the same objective, noise and seed — 600 shots each.</p>';
+  return;
+ }
+ var opts=function(ph){return '<option value="">'+ph+'</option>'+S.designs.map(function(d){
+  return '<option value="'+d.id+'">'+esc(d.name)+'</option>';}).join("");};
+ var h='<div class="row"><select class="text" id="ab-a" aria-label="Design A">'+opts("Design A…")+'</select><span class="muted">vs</span>'+
+  '<select class="text" id="ab-b" aria-label="Design B">'+opts("Design B…")+'</select>'+
+  '<button type="button" class="btn primary" data-act="run-ab">Run A/B (600 shots each)</button></div>';
+ if(S.abResult){
+  var a=S.abResult.a,b=S.abResult.b,diff=a.makePct-b.makePct;
+  var se=Math.sqrt((a.makePct/100)*(1-a.makePct/100)/a.shots+(b.makePct/100)*(1-b.makePct/100)/b.shots)*100;
+  var meaningful=Math.abs(diff)>1.96*se;
+  h+='<div class="stats" style="grid-template-columns:repeat(3,1fr)">'+
+   stat(S.abResult.nameA,fmt(a.makePct,1)+"%","95% CI "+fmt(a.ciLow,1)+"–"+fmt(a.ciHigh,1)+" · margin p10 "+fmt(a.marginP10In,1)+"″")+
+   stat(S.abResult.nameB,fmt(b.makePct,1)+"%","95% CI "+fmt(b.ciLow,1)+"–"+fmt(b.ciHigh,1)+" · margin p10 "+fmt(b.marginP10In,1)+"″")+
+   stat("Difference",(diff>=0?"+":"")+fmt(diff,1)+" pts",
+    meaningful?"Meaningful at 95% (±"+fmt(1.96*se,1)+" pts) — "+(diff>0?S.abResult.nameA:S.abResult.nameB)+" wins."
+              :"Not proven yet (±"+fmt(1.96*se,1)+" pts) — run more shots or widen the gap.",
+    meaningful?C.green:C.amber)+'</div>';
+ }
+ el.innerHTML=h;
+}
+function runSweep(){
+ var combos=sweepCombos();
+ if(S.running||combos.length>20000||combos.length*S.shotsPer>600000)return;
+ S.cancel=false;S.running=true;S.progress=0;S.deepDive=null;
+ refreshSweepControls();
+ var rng=mulberry32(S.seed),out=[],chunk=60,i=0;
+ function step(){
+  if(S.cancel||i>=combos.length){
+   out.sort(function(a,b){return b.makePct-a.makePct||b.marginP10In-a.marginP10In;});
+   S.results=out;S.running=false;S.progress=0;
+   refreshSweepControls();refreshSweepResults();
+   flash(S.cancel?"Sweep cancelled — "+out.length+" combos finished."
+    :"Sweep done: "+out.length.toLocaleString()+" combos × "+S.shotsPer+" shots = "+(out.length*S.shotsPer).toLocaleString()+" simulated shots.");
+   return;
+  }
+  combos.slice(i,i+chunk).forEach(function(combo){
+   var r=runCombo(combo,S.objective,S.shotsPer,S.noise,rng);r.crossSamples=[];out.push(r);
+  });
+  i+=chunk;
+  S.progress=Math.min(100,Math.round(i/combos.length*100));
+  refreshSweepControls();
+  setTimeout(step,0);
+ }
+ step();
+}
+
+/* ---------- model & calibration ---------- */
+function calibFit(){
+ var speedEntries=S.calib.filter(function(e){return e.kind==="speed"&&e.measuredSpeedMs;});
+ if(speedEntries.length){
+  var num=0,den=0;
+  speedEntries.forEach(function(e){
+   var pred=exitState(Object.assign({},e.params,{calibration:1})).exitSpeedMs;
+   num+=pred*e.measuredSpeedMs;den+=pred*pred;
+  });
+  return den>0?{value:num/den,basis:speedEntries.length+" measured exit speed(s), least-squares"}:null;
+ }
+ var outcomes=S.calib.filter(function(e){return e.kind==="outcome";});
+ if(outcomes.length>=3){
+  var bestMult=1,bestScore=-1;
+  for(var m=0.5;m<=1.501;m+=0.01){
+   var score=0;
+   outcomes.forEach(function(e){
+    if(isMake(simulate(Object.assign({},e.params,{calibration:m}),false).verdict)===e.made)score++;
+   });
+   if(score>bestScore){bestScore=score;bestMult=m;}
+  }
+  return{value:bestMult,basis:outcomes.length+" make/miss outcomes, best agreement "+bestScore+"/"+outcomes.length};
+ }
+ return null;
+}
+function modelViewHTML(){
+ return '<div class="grid g2"><section class="card prose"><h2>How the model works</h2>'+
+ '<p><strong>Exit speed.</strong> Flywheel surface speed is v<sub>s</sub> = π·D·RPM/60. A ball rolling between a moving wheel and a <em>stationary</em> hood leaves at about <strong>v<sub>s</sub>/2</strong> with strong backspin (ω ≈ v<sub>s</sub>/ball Ø) — the hood side isn\'t moving, so the center averages the two surfaces. Counter-rollers embedded in the hood shell, barely poking into the ball path, interpolate by their surface speed and reduce that backspin; a dual flywheel reaches ≈v<sub>s</sub> with almost no spin. A transfer-efficiency factor (below) and your calibration multiplier scale the ideal.</p>'+
+ '<p><strong>Compression &amp; compliance.</strong> Squash = ball Ø − gap, split between ball and hood. The optimum band is roughly 8–20% squash: below it the ball slips, above it friction and stall risk climb. A preloaded spring hood stays rigid until squash force passes the preload, then deflects — that\'s how one gap can give both a small and a large ball similar squash. Peak force ≈ ball stiffness × squash; high values flag stall/jam risk. Wheel hardness has a smooth optimum near Shore A 45 — softer grips but absorbs energy and loses effective diameter, harder is crisper but slips. More wrap arc accelerates longer, until hood friction drags.</p>'+
+ '<p><strong>Flight.</strong> Numerical integration with gravity, quadratic air drag (C<sub>d</sub> editable, default ≈0.55 — perforated balls are uncertain, roughly 0.4–0.8) and Magnus lift from backspin. A make = ball center crosses the target plane inside the opening, descending, with margins reported against both lips and the sides.</p>'+
+ '<p><strong>Statistics.</strong> Sweeps add Gaussian noise (RPM, angle, ball size, position) per shot from a seeded RNG, so results reproduce. Make % carries a 95% Wilson confidence interval — treat neighbors with overlapping intervals as tied until you run more shots.</p>'+
+ '<p class="banner" style="margin:0">Uncalibrated, this compares designs — it does not promise an absolute RPM. Calibrate with a few bench shots before cutting metal. Target dimensions in presets are nominal (±1 in) and fully editable.</p>'+
+ '<h3>Efficiency breakdown (current setup)</h3><div id="eff-out"></div>'+
+ '</section><div class="col">'+
+ '<section class="card"><h2>Model knobs</h2>'+
+ slider("p.cd","Drag coefficient Cd",0.1,1.2,0.05,"",2,"hint-cd")+
+ seg("magnus","Magnus lift",[["on","On"],["off","Off"]])+
+ slider("p.spinFactor","Spin factor",-1,1.5,0.05,"×",2,"hint-spin")+
+ slider("p.magnusCoeff","Magnus coefficient",0,2,0.1,"×",1)+
+ slider("p.ballStiffness","Ball squash stiffness",10,200,5,"lbf/in",0,"hint-ballstiff")+
+ slider("p.calibration","Calibration multiplier",0.5,1.5,0.005,"×",3)+
+ '</section>'+
+ '<section class="card"><h2>Calibration from your bench</h2>'+
+ '<p class="small muted">Set the simulator to match your real setup, shoot, and record what happened. Entries snapshot the full setup. Fit applies one multiplier to transfer efficiency.</p>'+
+ seg("calibKind","Observation type",[["speed","Measured exit speed"],["outcome","Make / miss"]])+
+ '<div id="calib-form"></div>'+
+ '<input class="text" id="calib-note" placeholder="Note (optional) — e.g. fresh battery, 12.4 V" aria-label="Bench note" style="width:100%;margin-top:8px">'+
+ '<p class="small" id="calib-error" style="color:#fda4af"></p>'+
+ '<button type="button" class="btn primary" data-act="add-calib" style="margin-top:6px">Record bench entry</button>'+
+ '<div id="calib-fit"></div><div id="calib-list"></div>'+
+ '</section></div></div>';
+}
+function refreshModel(){
+ var el=$("eff-out");if(!el)return;
+ var p=S.p,exit=exitState(p),eff=exit.efficiency;
+ var rows=[["Compression",eff.compression,"No contact ≈0 · optimum 8–20% squash · excess decays"],
+  ["Hardness",eff.hardness,"Smooth optimum near Shore A 45"],
+  ["Wrap arc",eff.wrap,"Contact time vs friction drag"],
+  ["Ball mass vs inertia",eff.mass,"Heavier ball / smaller wheel = more speed sag"],
+  ["Hood friction",eff.friction,"Grip helps rolling; excess drags"]];
+ el.innerHTML=rows.map(function(r){
+  return '<div style="margin-top:8px"><div class="row small"><span>'+r[0]+'</span><span class="spacer"></span><span class="mono">'+fmt(r[1],3)+'</span></div>'+
+   '<div class="effbar"><div style="width:'+Math.min(100,r[1]*100)+'%;background:'+heatColor(r[1]*100)+'"></div></div>'+
+   '<p class="tiny muted" style="margin:2px 0 0">'+r[2]+'</p></div>';
+ }).join("")+'<p class="mono small" style="margin-top:10px">η total '+fmt(eff.total,3)+' × calibration '+fmt(p.calibration,3)+
+  ' × ideal '+fmt(exit.idealFactor,2)+' × surface '+fmt(exit.surfaceSpeedMs,1)+' m/s = <strong>'+fmt(exit.exitSpeedMs,2)+' m/s</strong></p>';
+ var hc=$("hint-cd");if(hc)hc.textContent="Smooth sphere ≈0.47; perforated game balls often higher.";
+ var hsp=$("hint-spin");if(hsp)hsp.textContent="1 = full no-slip backspin. Negative = topspin (wheel-over-hood layouts).";
+ var hb=$("hint-ballstiff");if(hb)hb.textContent="Nominal. Measure: squash the ball under a known weight.";
+ var form=$("calib-form");
+ if(form){
+  if(S.calibKind==="speed"){
+   var pred=exitState(Object.assign({},p,{calibration:1})).exitSpeedMs;
+   form.innerHTML='<label class="small muted">Measured exit speed (m/s) at '+p.rpm+' RPM, gap '+fmt(p.gapIn,2)+'″'+
+    '<input class="text mono" type="number" step="0.1" id="calib-speed" aria-label="Measured exit speed in meters per second" placeholder="model predicts '+fmt(pred,2)+'" style="width:100%;margin-top:4px"></label>';
+  }else{
+   form.innerHTML=seg("calibMade","Observed at "+(p.distanceIn/12).toFixed(1)+" ft, hood "+p.hoodAngleDeg+"°, "+p.rpm+" RPM",
+    [["make","It made it"],["miss","It missed"]]);
+   syncSegs();
+  }
+ }
+ var fit=calibFit(),fitEl=$("calib-fit");
+ if(fitEl){
+  fitEl.innerHTML=fit?'<div class="design"><p class="mono small" style="margin:0">Fitted multiplier: <strong style="color:'+C.green+'">'+
+   fmt(fit.value,3)+'×</strong> <span class="muted">('+esc(fit.basis)+')</span></p>'+
+   '<button type="button" class="btn" data-act="apply-calib" data-val="'+fit.value+'" style="margin-top:8px;border-color:'+C.green+';color:'+C.green+'">Apply calibration</button></div>':"";
+ }
+ var list=$("calib-list");
+ if(list){
+  list.innerHTML=S.calib.map(function(e){
+   return '<div class="design row mono tiny"><span style="flex:1">'+
+    (e.kind==="speed"?fmt(e.measuredSpeedMs||0,2)+" m/s measured":e.made?"MAKE":"MISS")+
+    ' · '+e.params.rpm+' rpm · gap '+fmt(e.params.gapIn,2)+'″ · '+e.params.hoodAngleDeg+'° · '+(e.params.distanceIn/12).toFixed(1)+' ft'+
+    (e.note?' · <span class="muted">'+esc(e.note)+'</span>':"")+'</span>'+
+    '<button type="button" class="btn small" data-act="del-calib" data-id="'+e.id+'" aria-label="Delete bench entry">✕</button></div>';
+  }).join("");
+ }
+}
+
+/* ---------- shell / refresh ---------- */
+function renderIntro(){
+ var el=$("intro");
+ if(S.introOpen){
+  el.innerHTML='<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:220px">'+
+   '<h1>Shooter Hood <span class="amber">Simulator</span></h1>'+
+   '<p class="sub">Design a flywheel shooter hood, then prove it with statistics. Sweep hundreds of hood angles, wheel sizes, hardnesses and gaps against your game piece and target — with realistic shot-to-shot noise — and rank what actually scores.</p></div>'+
+   '<button type="button" class="btn" data-act="dismiss-intro" aria-label="Dismiss intro">✕</button></div>'+
+   '<ol class="steps" style="list-style:none;padding:0">'+
+   [["1 · Pick a preset","Start from a game preset below, or set your own ball + target in Design."],
+    ["2 · Tune the shot","Drag hood angle, RPM and gap — trajectory and lip margins update instantly."],
+    ["3 · Run a sweep","Monte Carlo hundreds of combos and rank by make % with confidence intervals."]]
+   .map(function(s){return '<li class="step"><b>'+s[0]+'</b>'+s[1]+'</li>';}).join("")+'</ol>';
+ }else{
+  el.innerHTML='<h1 style="font-size:20px">Shooter Hood <span class="amber">Simulator</span></h1>';
+ }
+ var calibrated=Math.abs(S.p.calibration-1)>0.001;
+ $("banner").innerHTML=calibrated?"":'<p class="banner">Uncalibrated model — use it to <strong>compare designs</strong>, not as an absolute RPM promise. Add your own bench data in <button type="button" data-act="goto" data-tab="model">Model &amp; Calibration</button> to fit it to your robot.</p>';
+}
+function renderPresets(){
+ $("presets").innerHTML=PRESETS.map(function(pr,i){
+  return '<button type="button" class="btn" data-act="preset" data-idx="'+i+'" title="'+esc(pr.note)+'">'+esc(pr.name)+'</button>';
+ }).join("");
+ $("unit-imp").className="btn small"+(S.metric?"":" on");
+ $("unit-met").className="btn small"+(S.metric?" on":"");
+}
+function renderTabs(){
+ var tabs=[["shoot","Shoot"],["design","Design"],["sweep","Sweep & Stats"],["model","Model"]];
+ $("tabs").innerHTML=tabs.map(function(t){
+  return '<button type="button" data-act="goto" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'" class="'+(S.tab===t[0]?"on":"")+'">'+t[1]+'</button>';
+ }).join("");
+}
+function renderView(){
+ var v=$("view");
+ v.innerHTML=S.tab==="shoot"?shootViewHTML():S.tab==="design"?designViewHTML():
+             S.tab==="sweep"?sweepViewHTML():modelViewHTML();
+ $("main").scrollTop=0;
+ syncInputs();syncSegs();refreshOutputs();
+}
+function syncInputs(){
+ document.querySelectorAll("[data-bind]").forEach(function(inp){
+  if(document.activeElement===inp&&inp.type==="number")return;
+  var v=getBind(inp.getAttribute("data-bind"));
+  if(typeof v!=="number")return;
+  inp.value=inp.type==="number"?Number(v.toFixed(Number(inp.getAttribute("data-digits")||1)+2)):v;
+ });
+}
+function segValue(bind){
+ if(bind==="ball")return S.p.ball;
+ if(bind==="shooterType")return S.p.shooterType;
+ if(bind==="compliance")return S.p.compliance;
+ if(bind==="magnus")return S.p.magnusOn?"on":"off";
+ if(bind==="calibKind")return S.calibKind;
+ if(bind==="calibMade")return S.calibMade?"make":"miss";
+ return "";
+}
+function syncSegs(){
+ document.querySelectorAll("[data-seg]").forEach(function(btn){
+  var on=segValue(btn.getAttribute("data-seg"))===btn.getAttribute("data-val");
+  btn.className=on?"on":"";btn.setAttribute("aria-pressed",on);
+ });
+}
+function refreshOutputs(){
+ renderIntro();renderPresets();renderTabs();
+ if(S.tab==="shoot")refreshShoot();
+ else if(S.tab==="design")refreshDesign();
+ else if(S.tab==="sweep"){refreshSweepControls();}
+ else if(S.tab==="model")refreshModel();
+}
+function update(persistToo){
+ if(persistToo!==false)persist();
+ syncInputs();syncSegs();refreshOutputs();
+}
+
+/* ---------- export / copy helpers (guarded for sandboxed embeds) ---------- */
+function download(name,text,type){
+ try{
+  var url=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));
+  var a=document.createElement("a");a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},500);
+  return true;
+ }catch(e){return false;}
+}
+function copyText(text,msg){
+ function fallback(){
+  var ta=document.createElement("textarea");ta.value=text;
+  ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+  ta.select();
+  var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  ta.remove();
+  flash(ok?msg:"Copy blocked in this embed — use a download button instead, or select the text manually.");
+ }
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(function(){flash(msg);},fallback);
+  }else fallback();
+ }catch(e){fallback();}
+}
+function embedCode(){
+ return "<!doctype html>\n"+document.documentElement.outerHTML;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("input",function(e){
+ var t=e.target;
+ if(t.hasAttribute&&t.hasAttribute("data-bind")){
+  var v=Number(t.value);if(!isFinite(v))return;
+  var bind=t.getAttribute("data-bind");
+  setBind(bind,v);
+  if(bind==="p.ballDiaIn"||bind==="p.ballMassG")S.p.ball="custom";
+  if(bind==="p.targetBottomIn")S.p.targetBottomIn=Math.min(v,S.p.targetTopIn-1);
+  if(bind==="p.targetTopIn")S.p.targetTopIn=Math.max(v,S.p.targetBottomIn+1);
+  if(bind==="objective.distMinIn")S.objective.distMinIn=Math.min(v,S.objective.distMaxIn-6);
+  if(bind==="objective.distMaxIn")S.objective.distMaxIn=Math.max(v,S.objective.distMinIn+6);
+  update();
+  return;
+ }
+ if(t.hasAttribute&&t.hasAttribute("data-axis-num")){
+  var key=t.getAttribute("data-axis-num"),field=t.getAttribute("data-field"),num=Number(t.value);
+  if(isFinite(num)){S.sweepCfg[key][field]=num;persist();refreshSweepControls();}
+ }
+});
+document.addEventListener("change",function(e){
+ var t=e.target;
+ if(t.hasAttribute&&t.hasAttribute("data-axis")){
+  S.sweepCfg[t.getAttribute("data-axis")].enabled=t.checked;
+  persist();refreshSweepControls();
+ }
+});
+function fireAnimation(){
+ var shot=simulate(S.p),dot=$("firedot");
+ if(!dot||shot.points.length<2)return;
+ var dur=Math.max(500,(shot.flightTimeS||0.8)*1400),start=performance.now();
+ dot.style.display="block";
+ function tick(now){
+  var t=(now-start)/dur;
+  if(t>=1){dot.style.display="none";return;}
+  var pt=shot.points[Math.min(shot.points.length-1,Math.floor(t*shot.points.length))];
+  dot.style.left="calc("+(pt.xIn/trajBounds.maxX*100)+"% - 7px)";
+  dot.style.bottom="calc("+(pt.yIn/trajBounds.maxY*100)+"% - 7px)";
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+document.addEventListener("click",function(e){
+ var t=e.target.closest?e.target.closest("[data-act],[data-seg]"):null;
+ if(!t)return;
+ if(t.hasAttribute("data-seg")){
+  var bind=t.getAttribute("data-seg"),val=t.getAttribute("data-val");
+  if(bind==="ball"){
+   if(val==="custom")S.p.ball="custom";
+   else{S.p.ball=val;S.p.ballDiaIn=BALLS[val].diaIn;S.p.ballMassG=BALLS[val].massG;}
+  }else if(bind==="shooterType")S.p.shooterType=val;
+  else if(bind==="compliance"){
+   S.p.compliance=val;
+   if(val==="flexible"){S.p.hoodStiffness=45;S.p.hoodPreload=5;}
+   if(val==="spring"){S.p.hoodStiffness=15;S.p.hoodPreload=8;}
+  }
+  else if(bind==="magnus")S.p.magnusOn=val==="on";
+  else if(bind==="calibKind")S.calibKind=val;
+  else if(bind==="calibMade")S.calibMade=val==="make";
+  update();return;
+ }
+ var act=t.getAttribute("data-act"),id=t.getAttribute("data-id");
+ if(act==="goto"){S.tab=t.getAttribute("data-tab");renderView();}
+ else if(act==="dismiss-intro"){S.introOpen=false;persist();renderIntro();}
+ else if(act==="preset"){
+  var pr=PRESETS[Number(t.getAttribute("data-idx"))];
+  Object.assign(S.p,pr.patch);
+  if(pr.objective)Object.assign(S.objective,pr.objective);
+  update();flash("Loaded preset: "+pr.name+" — "+pr.note);
+ }
+ else if(act==="solve"){
+  var rpm=solveRpmForCenter(S.p);
+  if(rpm===null)flash("No RPM in 200–9000 centers this shot — change angle, gap, or wheel.");
+  else{S.p.rpm=rpm;update();flash("RPM set to "+rpm+" to center the shot at "+(S.p.distanceIn/12).toFixed(1)+" ft.");}
+ }
+ else if(act==="fire")fireAnimation();
+ else if(act==="wheel"){S.p.flywheelDiaIn=Number(t.getAttribute("data-val"));update();}
+ else if(act==="hard"){S.p.hardness=Number(t.getAttribute("data-val"));update();}
+ else if(act==="save-design"){
+  var name=($("design-name").value||"").trim();
+  if(!name){$("design-error").textContent="Name the design first — e.g. “Spring hood v2”.";return;}
+  $("design-error").textContent="";
+  S.designs.unshift({id:uid(),name:name,params:Object.assign({},S.p),
+   objective:Object.assign({},S.objective),updatedAt:Date.now()});
+  persist();refreshDesignList();flash("Saved “"+name+"” in this browser.");
+ }
+ else if(act==="load-design"||act==="dup-design"||act==="del-design"||act==="compare-design"){
+  var d=S.designs.filter(function(x){return x.id===id;})[0];
+  if(act==="load-design"&&d){S.p=Object.assign({},d.params);S.objective=Object.assign({},d.objective);update();flash("Loaded “"+d.name+"”.");}
+  else if(act==="dup-design"&&d){
+   S.designs.unshift({id:uid(),name:d.name+" copy",params:Object.assign({},d.params),
+    objective:Object.assign({},d.objective),updatedAt:Date.now()});
+   persist();refreshDesignList();flash("Saved “"+d.name+" copy” in this browser.");
+  }
+  else if(act==="del-design"){
+   S.designs=S.designs.filter(function(x){return x.id!==id;});
+   S.compareIds=S.compareIds.filter(function(x){return x!==id;});
+   persist();refreshDesignList();
+  }
+  else if(act==="compare-design"){
+   if(S.compareIds.indexOf(id)>=0)S.compareIds=S.compareIds.filter(function(x){return x!==id;});
+   else{S.compareIds.push(id);S.compareIds=S.compareIds.slice(-3);}
+   refreshDesignList();
+  }
+ }
+ else if(act==="copy-summary")copyText(designSummary(S.p),"Design summary copied — paste it into CAD notes or chat.");
+ else if(act==="copy-config")copyText(encodeConfig(S.p,S.objective),"Config code copied — anyone can paste it in Design → Import to load this exact setup.");
+ else if(act==="export-design-csv"){
+  var rows=Object.keys(S.p).map(function(k){return k+","+S.p[k];}).join("\n");
+  if(!download("shooter-design.csv","parameter,value\n"+rows+"\n","text/csv"))flash("Download blocked in this embed — use Copy design summary instead.");
+ }
+ else if(act==="export-json"){
+  if(!download("shooter-designs.json",JSON.stringify(S.designs,null,2),"application/json"))
+   copyText(JSON.stringify(S.designs,null,2),"Designs JSON copied (download blocked in this embed).");
+ }
+ else if(act==="import"){
+  var text=$("import-code").value,decoded=decodeConfig(text);
+  if(decoded){S.p=decoded.params;S.objective=decoded.objective;persist();S.tab="shoot";renderView();flash("Config loaded.");return;}
+  try{
+   var arr=JSON.parse(text);
+   if(Array.isArray(arr)&&arr.every(function(d){return d&&d.params&&d.name;})){
+    S.designs=arr.map(function(d){d.id=uid();return d;}).concat(S.designs);
+    persist();refreshDesignList();flash("Imported "+arr.length+" design(s).");return;
+   }
+  }catch(err){}
+  flash("That doesn't look like a config code or designs JSON.");
+ }
+ else if(act==="run-sweep")runSweep();
+ else if(act==="cancel-sweep"){S.cancel=true;}
+ else if(act==="load-result"){
+  var r=S.results[Number(t.getAttribute("data-idx"))];
+  if(r){S.p=Object.assign({},r.params);persist();S.tab="shoot";renderView();flash("Loaded that configuration — see it in Shoot.");}
+ }
+ else if(act==="deep-dive"){
+  if(S.results[0]){S.deepDive=runCombo(S.results[0].params,S.objective,1000,S.noise,mulberry32(S.seed+777));refreshSweepResults();}
+ }
+ else if(act==="export-sweep-csv"){
+  var head="rank,makePct,ciLow,ciHigh,pollenPct,nectarPct,meanMarginIn,marginP10In,meanEntryIn,stdEntryIn,meanExitMs,stdExitMs,hoodAngleDeg,rpm,flywheelDiaIn,hardness,gapIn,distanceIn,ballDiaIn,shooterType";
+  var lines=S.results.map(function(r,i){
+   return [i+1,fmt(r.makePct,1),fmt(r.ciLow,1),fmt(r.ciHigh,1),
+    r.pollenPct===null?"":fmt(r.pollenPct,1),r.nectarPct===null?"":fmt(r.nectarPct,1),
+    fmt(r.meanCleanMarginIn,2),fmt(r.marginP10In,2),
+    r.meanCrossYIn===null?"":fmt(r.meanCrossYIn,1),r.stdCrossYIn===null?"":fmt(r.stdCrossYIn,2),
+    fmt(r.meanExitMs,2),fmt(r.stdExitMs,3),r.params.hoodAngleDeg,r.params.rpm,
+    fmt(r.params.flywheelDiaIn,3),r.params.hardness,fmt(r.params.gapIn,3),r.params.distanceIn,
+    fmt(r.params.ballDiaIn,2),r.params.shooterType].join(",");
+  });
+  if(!download("sweep-results.csv",[head].concat(lines).join("\n"),"text/csv"))
+   copyText([head].concat(lines).join("\n"),"Sweep CSV copied (download blocked in this embed).");
+ }
+ else if(act==="run-ab"){
+  var aId=$("ab-a").value,bId=$("ab-b").value;
+  var da=S.designs.filter(function(x){return x.id===aId;})[0];
+  var db=S.designs.filter(function(x){return x.id===bId;})[0];
+  if(!da||!db){flash("Pick two saved designs to A/B test (save them in Design first).");return;}
+  S.abResult={a:runCombo(da.params,S.objective,600,S.noise,mulberry32(S.seed)),
+              b:runCombo(db.params,S.objective,600,S.noise,mulberry32(S.seed)),
+              nameA:da.name,nameB:db.name};
+  refreshAB();
+  var sa=$("ab-a"),sb=$("ab-b");if(sa)sa.value=aId;if(sb)sb.value=bId;
+ }
+ else if(act==="add-calib"){
+  var note=$("calib-note").value||"";
+  if(S.calibKind==="speed"){
+   var v=Number(($("calib-speed")||{}).value);
+   if(!isFinite(v)||v<=0){$("calib-error").textContent="Enter the measured exit speed in m/s (e.g. from slow-motion video or a radar).";return;}
+   S.calib.unshift({id:uid(),kind:"speed",ballLabel:S.p.ball,params:Object.assign({},S.p),measuredSpeedMs:v,note:note});
+  }else{
+   S.calib.unshift({id:uid(),kind:"outcome",ballLabel:S.p.ball,params:Object.assign({},S.p),made:S.calibMade,note:note});
+  }
+  persist();refreshModel();flash("Bench entry recorded with the current setup snapshot.");
+ }
+ else if(act==="apply-calib"){
+  S.p.calibration=Number(Number(t.getAttribute("data-val")).toFixed(3));
+  update();flash("Calibration applied: "+fmt(S.p.calibration,3)+"×.");
+ }
+ else if(act==="del-calib"){
+  S.calib=S.calib.filter(function(x){return x.id!==id;});
+  persist();refreshModel();
+ }
+});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Enter"&&e.target.hasAttribute&&e.target.getAttribute("data-act")==="load-result")e.target.click();
+});
+/* field map dragging (pointer events, works in sandboxed iframe) */
+var fieldDragging=false;
+function fieldMove(e){
+ var svg=$("fieldmap");if(!svg)return;
+ var rect=svg.getBoundingClientRect(),F=S.p.fieldSizeIn,half=F/2;
+ var x=(e.clientX-rect.left)/rect.width*F,y=(e.clientY-rect.top)/rect.height*F;
+ var dx=x-half,dy=y-half;
+ S.p.distanceIn=Math.round(clamp(Math.hypot(dx,dy),12,half*1.35));
+ S.robotAngle=Math.atan2(dy,dx)*180/Math.PI;
+ update();
+}
+document.addEventListener("pointerdown",function(e){
+ if(e.target.closest&&e.target.closest("#fieldmap")){fieldDragging=true;fieldMove(e);}
+});
+document.addEventListener("pointermove",function(e){if(fieldDragging)fieldMove(e);});
+document.addEventListener("pointerup",function(){fieldDragging=false;});
+$("unit-imp").addEventListener("click",function(){S.metric=false;update(false);});
+$("unit-met").addEventListener("click",function(){S.metric=true;update(false);});
+$("copy-embed").addEventListener("click",function(){
+ copyText(embedCode(),"Embed code copied — paste it into Google Sites via Insert → Embed → Embed code.");
+});
+$("dl-embed").addEventListener("click",function(){
+ if(!download("shooter-hood-simulator.html",embedCode(),"text/html"))
+  flash("Download blocked here — use Copy embed code instead.");
+});
+renderView();
+</script>
+</body>
+</html>
