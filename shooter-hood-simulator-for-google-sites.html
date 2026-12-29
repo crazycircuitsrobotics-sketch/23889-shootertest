@@ -109,6 +109,10 @@ details.embed{border:1px solid var(--border);background:var(--surface);border-ra
 details.embed summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
 details.embed ol{color:var(--dim);margin:6px 0;padding-left:20px}
 details.embed li{margin:3px 0}
+section.card.geom{border-color:rgba(245,179,1,.55);background:linear-gradient(180deg,rgba(245,179,1,.07),var(--surface) 55%)}
+.geom .slider label{font-size:14px;color:var(--text);font-weight:700}
+.geom .slider input[type=number]{width:86px;font-size:15px;padding:6px 8px}
+.geom-readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--amber);margin:8px 0 0}
 @media(max-width:920px){.g-main,.g2,.g3{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.hide-m{display:none}table.board{font-size:12px}nav.tabs button{font-size:12px;padding:9px 2px}.wrap{padding:0 10px 14px}header.top{padding:8px 10px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -622,7 +626,15 @@ function designViewHTML(){
   .map(function(c){return '<button type="button" class="btn small" data-act="wheel" data-val="'+c[1]+'">'+c[0]+'</button>';}).join("");
  var hardChips=[["Soft grip 30",30],["Medium 45",45],["Hard 65",65],["Solid 85",85]]
   .map(function(c){return '<button type="button" class="btn small" data-act="hard" data-val="'+c[1]+'">'+c[0]+'</button>';}).join("");
- return '<div class="grid g2"><div class="col">'+
+ return '<section class="card geom" style="margin-bottom:14px"><div class="cardhead"><h2>Edit flywheel &amp; hood geometry</h2>'+
+ '<span class="small muted">Drag a slider or type an exact value — the cross-section below redraws instantly.</span></div>'+
+ '<div class="grid g3">'+
+ '<div><div class="row" role="group" aria-label="Flywheel size presets" style="margin:2px 0 4px">'+wheelChips+'</div>'+
+ slider("p.flywheelDiaIn","Flywheel size (diameter)",1.5,8,0.01,"in",2,"hint-wheel")+'</div>'+
+ '<div>'+slider("p.wrapDeg","Hood wrap angle",20,200,1,"°",0,"hint-wrap")+'</div>'+
+ '<div>'+slider("p.hoodAngleDeg","Exit angle",15,80,0.5,"°",1,"hint-exit")+'</div>'+
+ '</div><p class="geom-readout" id="geom-readout"></p></section>'+
+ '<div class="grid g2"><div class="col">'+
  '<section class="card"><h2>Hood cross-section (to scale)</h2><div id="cross-out"></div>'+
  '<p class="small muted" style="text-align:center" id="cross-note"></p></section>'+
  '<section class="card"><h2>Saved designs</h2>'+
@@ -653,16 +665,14 @@ function designViewHTML(){
  '<section class="card"><h2>Flywheel</h2>'+
  seg("shooterType","Shooter type",[["hood","Wheel + hood"],["counter","Counter-roller hood"],["dual","Dual wheel"]])+
  '<div id="counter-row">'+slider("p.counterPct","Hood roller surface speed",0,120,5,"% wheel",0,"hint-counter")+'</div>'+
- '<div class="row" role="group" aria-label="Flywheel diameter presets" style="margin:4px 0">'+wheelChips+'</div>'+
- slider("p.flywheelDiaIn","Flywheel diameter",1.5,8,0.01,"in",2,"hint-wheel")+
+ '<p class="hint">Flywheel size is edited in the geometry panel at the top of this tab.</p>'+
  slider("p.flywheelWidthIn","Flywheel width",0.5,4,0.25,"in",2,"hint-width")+
  '<div class="row" role="group" aria-label="Hardness presets" style="margin:4px 0">'+hardChips+'</div>'+
  slider("p.hardness","Hardness",20,90,1,"Shore A",0,"hint-hard")+
  slider("p.rpm","Flywheel RPM",400,7000,25,"rpm",0)+
  '</section>'+
- '<section class="card"><h2>Hood</h2>'+
- slider("p.hoodAngleDeg","Exit angle",20,75,0.5,"°",1)+
- slider("p.wrapDeg","Wrap / contact arc",20,200,5,"°",0,"hint-wrap")+
+ '<section class="card"><h2>Hood gap &amp; compliance</h2>'+
+ '<p class="hint">Wrap angle and exit angle are edited in the geometry panel at the top of this tab.</p>'+
  slider("p.gapIn","Throat gap (wheel → hood)",1.2,4.2,0.01,"in",2,"hint-gap2")+
  seg("compliance","Hood compliance",[["rigid","Rigid (polycarb)"],["flexible","Flexible"],["spring","Spring / preloaded"]])+
  '<div id="compliance-rows">'+
@@ -687,7 +697,9 @@ function refreshDesign(){
  var hw=$("hint-wheel");if(hw)hw.textContent=fmt(p.flywheelDiaIn*25.4,0)+" mm · surface speed "+fmt(exit.surfaceSpeedMs,1)+" m/s at "+p.rpm+" RPM";
  var hwid=$("hint-width");if(hwid)hwid.textContent="Wider = more inertia, less speed sag per shot.";
  var hh=$("hint-hard");if(hh)hh.textContent="Model optimum ≈45: softer grips but absorbs energy; harder slips.";
- var hwrap=$("hint-wrap");if(hwrap)hwrap.textContent="More wrap accelerates longer, then friction drags.";
+ var hwrap=$("hint-wrap");if(hwrap)hwrap.textContent="Contact arc around the wheel. More wrap accelerates longer, then friction drags.";
+ var hexit=$("hint-exit");if(hexit)hexit.textContent="Launch direction above horizontal. Steeper = higher arc, softer entry; flatter = faster, flatter entry.";
+ var gr=$("geom-readout");if(gr)gr.textContent="Flywheel Ø"+fmt(p.flywheelDiaIn,2)+"″ ("+fmt(p.flywheelDiaIn*25.4,0)+" mm) · hood wrap "+fmt(p.wrapDeg,0)+"° · exit "+fmt(p.hoodAngleDeg,1)+"° · surface speed "+fmt(exit.surfaceSpeedMs,1)+" m/s at "+p.rpm+" RPM";
  var hg=$("hint-gap2");if(hg)hg.textContent="Compression — current ball "+fmt(exit.comp.compressionPct)+"% · POLLEN "+
   fmt(compression(p,BALLS.pollen.diaIn).compressionPct)+"% · NECTAR "+fmt(compression(p,BALLS.nectar.diaIn).compressionPct)+"% · optimum ≈8–20%";
  var hp=$("hint-preload");if(hp)hp.textContent="Hood stays rigid until squash force passes preload, then gives — the dual-ball trick.";
