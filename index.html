@@ -1408,5 +1408,9 @@ $("dl-embed").addEventListener("click",function(){
 });
 renderView();
 </script>
+<!-- Mouse glow: same tech as the Our Website tab (360px radial glow that follows the pointer), in this site's color -->
+<style>#glow{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--glow) 25%,transparent),transparent 70%);opacity:.5;pointer-events:none;z-index:5}</style>
+<div id="glow" aria-hidden="true" style="--glow:var(--amber)"></div>
+<script>addEventListener("pointermove",e=>document.getElementById("glow").style.translate=`${e.clientX}px ${e.clientY}px`);</script>
 </body>
 </html>
