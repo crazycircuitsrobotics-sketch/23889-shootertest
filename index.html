@@ -18,9 +18,9 @@ button{cursor:pointer;min-height:36px}
 header.top{flex:0 0 auto;padding:10px 14px 0;max-width:1180px;width:100%;margin:0 auto}
 main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;width:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:0 14px 18px}
-footer{flex:0 0 auto;text-align:center;padding:8px 14px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--border);background:var(--bg)}
+footer{flex:0 0 auto;text-align:center;padding:16px 20px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--border);background:var(--bg);color:var(--dim);font-size:14px;line-height:1.7}
 .credit{color:var(--amber);font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-footer .credit{font-size:14px}
+footer .credit{color:var(--text);font-weight:700;font-family:inherit;font-size:14px;letter-spacing:normal;text-transform:none}
 footer p{margin:2px 0 0;font-size:12px;color:var(--dim)}
 h1{font-size:clamp(22px,4vw,30px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin:2px 0 4px;line-height:1.12}
 h1 .amber{color:var(--amber)}
@@ -147,7 +147,8 @@ section.card.geom{border-color:rgba(245,179,1,.55);background:linear-gradient(18
   </details>
 <div id="view"></div></div></main>
 <footer>
-  <div class="credit">Made by Crazy Circuits 23889</div>
+  Shooter Hood Simulator · a student-made design tool from Crazy Circuits #23889, not an official FIRST publication.<br>
+  <span class="credit">Made by Crazy Circuits 23889</span>
   <p>Physics estimates for design comparison — verify on the bench. Designs and calibration stay in this browser.</p>
 </footer>
 </div>
